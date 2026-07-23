@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The App, Explained — Every Tab, Every Button, and Tomorrow's Demo Script</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  html { font-size: 10.5pt; }
+  body { font-family: "Georgia","Nimbus Roman","Times New Roman",serif; color:#16181d; line-height:1.55; margin:0; }
+  h1,h2,h3,h4 { font-family:"Helvetica","Nimbus Sans",Arial,sans-serif; color:#0f1115; line-height:1.25; }
+  h1 { font-size:21pt; margin:0 0 4pt; letter-spacing:-.4px; }
+  h2 { font-size:14pt; margin:20pt 0 8pt; padding-bottom:4pt; border-bottom:1.5px solid #1a4fa0; color:#1a4fa0; page-break-after:avoid; }
+  h3 { font-size:11.5pt; margin:13pt 0 5pt; page-break-after:avoid; }
+  h4 { font-size:10.5pt; margin:9pt 0 4pt; color:#3a3f4a; page-break-after:avoid; }
+  p { margin:0 0 8pt; text-align:justify; }
+  ul,ol { margin:0 0 8pt; padding-left:18pt; } li { margin-bottom:4pt; }
+  code,.mono { font-family:"DejaVu Sans Mono",monospace; font-size:9pt; }
+  code { background:#f1f3f7; padding:1px 3px; border-radius:2px; }
+  pre { background:#f6f8fb; border:1px solid #dde2ea; border-left:3px solid #1a4fa0; padding:8pt 10pt;
+        font-family:"DejaVu Sans Mono",monospace; font-size:8.5pt; line-height:1.45; white-space:pre-wrap;
+        word-break:break-word; page-break-inside:avoid; margin:0 0 9pt; }
+  table { width:100%; border-collapse:collapse; margin:0 0 10pt; font-size:9pt; page-break-inside:avoid; }
+  th,td { border:1px solid #ccd2dc; padding:5pt 6pt; text-align:left; vertical-align:top; }
+  th { background:#eef2f8; font-family:"Helvetica",Arial,sans-serif; font-size:8.5pt; }
+  td.num,th.num { text-align:right; font-family:"DejaVu Sans Mono",monospace; }
+  .title-block { border-bottom:3px solid #1a4fa0; padding-bottom:10pt; margin-bottom:14pt; }
+  .subtitle { font-family:"Helvetica",Arial,sans-serif; color:#5b6270; font-size:10.5pt; margin:2pt 0 0; }
+  .box { background:#f6f8fb; border:1px solid #dde2ea; border-radius:4px; padding:9pt 11pt; margin:0 0 10pt; page-break-inside:avoid; }
+  .box.key { background:#eef4ff; border-color:#bcd0f0; border-left:3px solid #1a4fa0; }
+  .box.warn { background:#fff8ec; border-color:#f0dcb4; border-left:3px solid #b57d16; }
+  .box.say { background:#f0fbf2; border-color:#bfe3c8; border-left:3px solid #1a7f37; }
+  .box h4 { margin-top:0; }
+  .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom:0; }
+  .tab-tag { display:inline-block; background:#1a4fa0; color:#fff; font-family:"Helvetica",Arial,sans-serif;
+             font-size:8pt; font-weight:bold; padding:2px 7px; border-radius:3px; margin-right:6px; vertical-align:middle; }
+  .pagebreak { page-break-before:always; }
+  .small { font-size:9pt; color:#5b6270; }
+  .clock { font-family:"DejaVu Sans Mono",monospace; font-weight:bold; color:#1a4fa0; }
+</style>
+</head>
+<body>
+
+<div class="title-block">
+  <h1>The App, Explained</h1>
+  <p class="subtitle">Every tab, every button, what each number means — and a step-by-step script for tomorrow's demo</p>
+  <p class="small" style="margin-top:8pt">Companion to <span class="mono">webapp/index.html</span>. Read <b>Part 1</b> to
+  understand the app; read <b>Part 2</b> to present it. If you have only ten minutes before the viva, read Part 2 and the
+  "likely questions" box at the very end.</p>
+</div>
+
+<h2>How to open it</h2>
+<p>Double-click <span class="mono">webapp/index.html</span>. It opens in any browser. There is <b>no server, no installation
+and no internet needed</b> — every algorithm runs inside the browser tab. If the teacher wants it on their own laptop,
+copying two files (<span class="mono">index.html</span> and <span class="mono">engine.js</span>) is enough.</p>
+
+<div class="box key">
+  <h4>The one sentence to open your presentation with</h4>
+  <p>"Cars talk to each other by radio, and some cars lie. I <b>grow</b> a small readable formula that catches the liars —
+  and I make the liars evolve too, so the formula keeps working even when attackers learn to hide. Then I solve that same
+  problem with <b>five different nature-inspired algorithms</b> and compare them honestly."</p>
+</div>
+
+<!-- ================================================================= -->
+<h2>PART 1 — The seven tabs, in detail</h2>
+
+<h3><span class="tab-tag">TAB 0</span> Start here</h3>
+<p><b>Purpose:</b> make the app understandable to somebody who has never heard of this topic — including a general
+audience, and including you on a nervous morning.</p>
+<p><b>What is on it:</b> the "lost keys in a dark field" analogy — one person with a torch is slow; a hundred people who
+shout to each other find the keys fast, and that is the entire idea of a population. Then one-line descriptions of all five
+algorithms, a map of what every tab does, and a <b>glossary</b> of the only jargon you need: individual, population,
+fitness, generation, selection, crossover, mutation, elitism, diversity, premature convergence, local optimum, VANET.</p>
+<p><b>Buttons:</b> none. It is a reading tab.</p>
+
+<h3><span class="tab-tag">TAB 1</span> Understanding</h3>
+<p><b>Purpose:</b> answers the teacher's Step 1 — <i>what class of problems do these algorithms actually solve?</i></p>
+<p><b>What it says:</b> a population-based algorithm needs only <b>one</b> thing — a way to <i>score</i> a candidate answer.
+It never needs calculus, smoothness, or a tidy equation. Everything follows from that. The tab lists when to use these
+methods (huge search space; no usable gradient; you can score an answer but not construct one; many traps; a goal that
+moves) and when <b>not</b> to (an exact method already exists; scoring even one answer is too expensive; you need a
+guarantee of optimality).</p>
+<p><b>The part that earns marks — the three roles.</b> Every paper we read used these algorithms in one of exactly three
+ways:</p>
+<table>
+  <tr><th style="width:16%">Role</th><th style="width:34%">What the population is searching for</th><th>Example</th></tr>
+  <tr><td><b>I — the answer itself</b></td><td>a route, a schedule, a set of numbers</td><td>delivery routes. <i>The "basic" tier the teacher told us to go beyond.</i></td></tr>
+  <tr><td><b>II — an artifact</b></td><td>a formula, an antenna, a molecule, a program</td><td>NASA's evolved antenna. <b>Our project is here.</b></td></tr>
+  <tr><td><b>III — a tuner</b></td><td>the settings of a <i>different</i> AI model</td><td>a swarm tuning a neural network. <i>One of the two papers we were given.</i></td></tr>
+</table>
+<p><b>Buttons:</b> none.</p>
+
+<h3><span class="tab-tag">TAB 2</span> Literature</h3>
+<p><b>Purpose:</b> the teacher's Step 2 — <i>find the exceptional, out-of-the-box applications.</i></p>
+<p><b>Level 1 (ordinary):</b> routing, tuning, feature selection, clustering. Mentioned in two sentences, then dropped.</p>
+<p><b>Level 2 (the good stuff):</b> evolution discovered <b>new mathematics</b> (FunSearch, published in <i>Nature</i>);
+designed a <b>radio antenna that flew on a NASA mission</b> and looks like a bent paperclip; designs <b>quantum circuits</b>;
+invents <b>medicine molecules that do not exist yet</b>; and even evolves the <b>English prompts</b> people type into a
+language model. Plus the strange ones: microrobot swarms for cancer therapy, coal-mine ventilation, statistics.</p>
+<div class="box warn">
+  <h4>The paragraph that will impress the examiner</h4>
+  <p>The tab ends with the field's own <b>criticism</b>. Researchers keep publishing "new" algorithms named after new
+  animals — puffins, quokkas, tuna, beetles — but the paper <i>"Metaheuristics — the Metaphor Exposed"</i> shows that many
+  are the genetic algorithm or PSO <b>wearing a costume</b>. Our rule: <b>justify the mechanism, not the metaphor.</b> And
+  our own comparison in Tab 6 <b>reproduces this criticism</b>: our bee colony scores statistically the same as PSO. We did
+  not just cite the complaint — we demonstrated it. <i>Say this out loud in the viva.</i></p>
+</div>
+
+<h3 class="pagebreak"><span class="tab-tag">TAB 3</span> GA / PSO / ACO labs — three live simulations</h3>
+<p><b>Purpose:</b> the theory from the course slides, but <b>running</b>. This is the tab to play with, and the one that
+makes a demo memorable, because you can <b>break each algorithm on purpose</b> and then fix it.</p>
+
+<h4>How to read the two pictures (all three labs)</h4>
+<ul>
+  <li><b>Left picture = the problem.</b> A map of every possible answer: bright means good, dark means bad. The white dots
+  are the population — the answers alive right now. (In the ant lab it is cities and routes instead.)</li>
+  <li><b>Right picture = the score over time.</b> Blue = best score so far (should climb). Grey = the population average.
+  Orange = <b>diversity</b>, i.e. how different the answers still are. <b>If the orange line reaches zero, the search is
+  dead</b> — every answer has become a clone of every other.</li>
+</ul>
+
+<h4>Lab 1 — Genetic Algorithm</h4>
+<table>
+  <tr><th style="width:26%">Control</th><th>What it does — and what happens if you push it</th></tr>
+  <tr><td><b>Landscape</b></td><td>Which problem to solve. <i>Rastrigin</i> = full of traps (hardest; best for the demo). <i>Ackley</i> = a flat plain with one deep well. <i>Sphere</i> = a single smooth hill (easy).</td></tr>
+  <tr><td><b>Selection</b></td><td>How parents are chosen: <b>Tournament</b> (pick k at random, best of them wins), <b>Roulette</b> (chance proportional to fitness), <b>Rank</b> (chance by position, not raw score). All three are from the slides.</td></tr>
+  <tr><td><b>Population</b></td><td>How many answers are alive at once. Bigger = more thorough, slower.</td></tr>
+  <tr><td><b>Tournament size k</b></td><td><b>Selection pressure.</b> A big k means only the very best ever reproduce — diversity dies quickly.</td></tr>
+  <tr><td><b>Crossover rate</b></td><td>How often two parents mix. This is <b>exploitation</b> — reusing what already works.</td></tr>
+  <tr><td><b>Mutation rate / sigma</b></td><td>How often, and how violently, a child is randomly changed. This is <b>exploration</b> — trying what nobody has tried.</td></tr>
+  <tr><td><b>Elitism</b></td><td>How many top answers are copied unchanged into the next generation. Too many and everybody becomes the elite — stagnation.</td></tr>
+  <tr><td><b>Immigration</b></td><td>How many <b>fresh random</b> answers to inject each generation. This is the slides' fifth cure for premature convergence.</td></tr>
+</table>
+<div class="box say">
+  <h4>★ Demo move #1 — kill the algorithm, then bring it back to life</h4>
+  <p><b>Do:</b> Landscape = Rastrigin. Set <b>tournament k = 12</b>, <b>elitism = 10</b>, <b>mutation = 0</b>. Press Run.<br>
+  <b>Output:</b> the orange diversity line crashes to <b>0.000</b> within about 15 generations and the blue best-fitness
+  line <b>flatlines</b> on a poor answer. All the white dots pile onto one spot.<br>
+  <b>Say:</b> "This is <b>premature convergence</b>. I set selection pressure to maximum and switched mutation off, so
+  within fifteen generations every individual is a clone and the search is dead on a local optimum."<br>
+  <b>Then:</b> drag <b>Immigration to 6</b> and change nothing else.<br>
+  <b>Output:</b> diversity recovers to about <b>1.25</b> and stays there; the best score starts improving again.<br>
+  <b>Say:</b> "Immigration — fresh random individuals every generation — is the slides' last defence, and you can watch it
+  bring a dead search back to life."</p>
+</div>
+
+<h4>Lab 2 — Particle Swarm Optimization</h4>
+<p>Controls: <b>swarm size</b>; <b>inertia w</b> (how much a bird keeps drifting the way it was going); <b>cognitive c₁</b>
+(pull toward its own best find); <b>social c₂</b> (pull toward the flock's best find). The trails behind the dots are the
+birds' recent flight paths.</p>
+<div class="box say">
+  <h4>★ Demo move #2 — collapse the flock</h4>
+  <p><b>Do:</b> set <b>c₂ = 3.0</b> and <b>c₁ = 0</b>.<br>
+  <b>Output:</b> every particle dives straight at the current global best; the swarm collapses into a single point, the
+  spread falls to near zero, and improvement stops.<br>
+  <b>Say:</b> "c₂ is the social pull. With no personal memory, the swarm becomes a mob — it commits to the first decent
+  answer and stops exploring."<br>
+  <b>Now reverse it</b> (c₁ = 3, c₂ = 0): the birds turn selfish, scatter, and never agree on anything.</p>
+</div>
+
+<h4>Lab 3 — Ant Colony Optimization</h4>
+<p>Eighteen cities; the ants must find a short loop through all of them. Controls: <b>ants</b>; <b>α</b> (how much they
+trust the smell trail); <b>β</b> (how much they trust plain distance); <b>ρ</b> (<b>evaporation</b> — how fast the smell
+fades). Line thickness shows pheromone strength. The orange line on the chart is a simple greedy route for comparison —
+the colony should beat it.</p>
+<div class="box say">
+  <h4>★ Demo move #3 — take away the ants' ability to forget</h4>
+  <p><b>Do:</b> set <b>ρ = 0</b> (no evaporation) and press Run.<br>
+  <b>Output:</b> the colony locks onto a mediocre loop and stops improving — often failing even to beat the greedy
+  baseline.<br>
+  <b>Say:</b> "Evaporation is the colony's <b>forgetting</b> mechanism. Without it, the random tours of the first few
+  iterations are remembered forever, so the first lucky path becomes a self-reinforcing trap."</p>
+</div>
+
+<h3 class="pagebreak"><span class="tab-tag">TAB 4</span> Our problem</h3>
+<p><b>Purpose:</b> the teacher's Step 4 — establish your own problem. The tab states it twice: first in <b>completely plain
+language</b> (cars, liars, cheap tests), then <b>formally</b>, for the report.</p>
+<p><b>The formal version.</b> Each car's recent behaviour is summarised as <b>20 numbers</b> — speed deviation, position
+jump, message frequency, duplicate-ID rate, plausibility error, and so on. Each number carries a <b>computation cost</b> of
+1, 2 or 3; reading all twenty costs <b>31</b>. We hid three traps in the data: two features that are <b>pure noise</b> and
+one that is a <b>redundant copy</b> of another. A good search should learn to ignore all three. <b>Remember this — it
+becomes the punchline in Tab 6.</b></p>
+<p><b>The goal:</b> maximise <span class="mono">MCC − λ·(cost/31) − γ·size</span>. In words: <i>be accurate, but pay for
+every feature you read and every piece of formula you use.</i></p>
+<p><b>Four attack types:</b> DoS flooding, Sybil (fake identities), false-data injection, and blackhole routing. Each leaves
+a different fingerprint across the features.</p>
+<div class="box key">
+  <h4>The clever bit — why the attackers cannot simply "act normal"</h4>
+  <p>Each attacker can <b>damp its own symptoms</b> to look innocent. But damping a symptom means <b>throttling the attack
+  itself</b>: an attacker that hides perfectly does no damage at all. Its fitness is <span class="mono">0.6 × evasion +
+  0.4 × utility</span>, so it must <b>choose</b> between being invisible and being harmful. Without that rule, evolution
+  would simply produce attackers that behave like normal cars, and the entire experiment would collapse into nothing.</p>
+</div>
+
+<h3><span class="tab-tag">TAB 5</span> Solution (live) — the arms race</h3>
+<p><b>Purpose:</b> watch our method work in real time.</p>
+<table>
+  <tr><th style="width:26%">Control</th><th>Meaning</th></tr>
+  <tr><td><b>Detector population</b></td><td>How many candidate formulas are alive (default 80).</td></tr>
+  <tr><td><b>Attacker population</b></td><td>How many attackers are evolving against them (default 24).</td></tr>
+  <tr><td><b>Max tree depth</b></td><td>How complicated a formula is allowed to become.</td></tr>
+  <tr><td><b>λ — feature-cost price</b></td><td>How much we charge for reading expensive features. Raise it and the rule becomes cheaper and simpler.</td></tr>
+  <tr><td><b>γ — bloat penalty</b></td><td>How much we charge per piece of formula. Stops the formula growing into an unreadable monster.</td></tr>
+  <tr><td><b>Attackers adapt?</b></td><td><b>Yes</b> = the arms race (our method). <b>No</b> = attackers stay frozen (the control). Toggling this <i>is</i> the experiment.</td></tr>
+</table>
+<p><b>What the two charts output:</b></p>
+<ul>
+  <li><b>Left (detector side):</b> blue = the best detector's <b>F1 score</b> (a fair accuracy measure; 1.0 is perfect).
+  Grey = its <b>false-alarm rate</b>, i.e. how often it accuses an innocent car. Blue up and grey low is what you want.</li>
+  <li><b>Right (attacker side):</b> red = <b>evasion</b>, how often attackers slip past. Orange = <b>utility</b>, how much
+  damage they still manage while hiding. <b>The see-saw between the two charts is the arms race.</b></li>
+  <li><b>Below the charts:</b> the <b>actual evolved formula</b>, written in plain feature names. This is the artifact that
+  Role II is all about. Point at it during the demo.</li>
+</ul>
+<div class="box warn">
+  <h4>The honest bug we left in the report — mention it, do not hide it</h4>
+  <p>Our first version scored detectors with <b>F1</b>. With about 36% attackers in a batch, a rule that flags <b>every
+  single car</b> already scores F1 = 0.53 — so evolution cheated, producing one-word rules that accused everybody. We
+  switched the score to <b>MCC</b> (Matthews Correlation Coefficient), which gives that same lazy rule a score of exactly
+  <b>0</b>. Only then did real multi-feature rules appear.<br><br>
+  <b>Say:</b> "This is the slide deck's warning about deceptive fitness functions — we hit it for real, and we report it
+  rather than hiding it." Examiners reward this.</p>
+</div>
+
+<h3><span class="tab-tag">TAB 6</span> Compare all 5 methods — the climax</h3>
+<p><b>Purpose:</b> to prove nothing was cherry-picked. The <b>same problem</b>, the <b>same scoring</b>, the <b>same
+attackers</b> — solved by five different algorithms plus a no-search control. Only the <b>representation</b> changes.</p>
+<table>
+  <tr><th style="width:12%">Method</th><th style="width:44%">What one candidate answer <i>is</i></th><th>How it searches</th></tr>
+  <tr><td><b>GA</b></td><td>21 numbers: one weight per feature, plus a threshold</td><td>parents blend, children mutate, the fittest breed</td></tr>
+  <tr><td><b>PSO</b></td><td>the same 21 numbers</td><td>each is a bird flying toward its own best and the flock's best</td></tr>
+  <tr><td><b>ABC</b></td><td>the same 21 numbers</td><td>bees improve food sources; scouts abandon dead ends</td></tr>
+  <tr><td><b>ACO</b></td><td>a <b>subset of features</b>, built one at a time; the data then fits the weights</td><td>a pheromone trail over features, plus evaporation</td></tr>
+  <tr><td><b>GP</b></td><td>a <b>tree-shaped formula</b> you can read aloud</td><td>swap branches between two parent formulas</td></tr>
+  <tr><td><b>GNB</b></td><td>no search at all — a textbook classifier reading all 20 features</td><td>—</td></tr>
+</table>
+<p><b>Buttons:</b> a <i>Generations</i> slider, a <i>Seed</i> slider, and one big <b>Run all 5 methods + baseline</b> button.
+It takes 5–10 seconds, and the page will freeze while it thinks. <b>That is the algorithms working, not a crash</b> — say so
+before you press it.</p>
+
+<h4>What comes out (5 seeds × 120 generations, saved in <span class="mono">results/comparison.json</span>)</h4>
+<table>
+  <tr><th>Method</th><th class="num">F1 naive</th><th class="num">F1 adaptive</th><th class="num">drift</th><th class="num">MCC</th><th class="num">cost</th><th class="num">features</th></tr>
+  <tr><td>GNB (no search)</td><td class="num">0.911</td><td class="num">0.631</td><td class="num">−0.280</td><td class="num">0.533</td><td class="num">31</td><td class="num">20</td></tr>
+  <tr><td>GA</td><td class="num">0.757</td><td class="num">0.593</td><td class="num">−0.164</td><td class="num">0.402</td><td class="num">25.4</td><td class="num">16.0</td></tr>
+  <tr><td>PSO</td><td class="num">0.667</td><td class="num">0.604</td><td class="num">−0.063</td><td class="num">0.365</td><td class="num">28.4</td><td class="num">17.8</td></tr>
+  <tr><td>ABC</td><td class="num">0.698</td><td class="num">0.560</td><td class="num">−0.138</td><td class="num">0.363</td><td class="num">24.4</td><td class="num">16.0</td></tr>
+  <tr><td>ACO</td><td class="num">0.408</td><td class="num">0.402</td><td class="num">−0.006</td><td class="num">0.336</td><td class="num">6.2</td><td class="num">4.4</td></tr>
+  <tr><td><b>GP (ours)</b></td><td class="num">0.615</td><td class="num">0.490</td><td class="num">−0.125</td><td class="num">0.362</td><td class="num">5.8</td><td class="num">3.8</td></tr>
+</table>
+<p class="small"><b>F1 naive</b> = score against loud, textbook attackers. <b>F1 adaptive</b> = score against attackers that
+evolved to hide. <b>Drift</b> = how much was lost when the attackers adapted (closer to zero means more robust). <b>Cost</b>
+= computation needed inside each car, out of 31 for reading everything.</p>
+
+<div class="box key">
+  <h4>The three findings — memorise these; they are your conclusion</h4>
+  <ol>
+    <li><b>The vector methods never learn to stop reading features.</b> GA, PSO and ABC all search the same 21-number
+    weight vector, and all three end up reading <b>16 to 18 of the 20 features</b>. <b>PSO's champion even keeps both
+    planted noise decoys and the redundant copy.</b> They pay nearly the full price of "read everything" while scoring
+    <i>worse</i> than simply reading everything. <b>Cheapness has to come from the representation, not from the price tag
+    in the fitness function.</b></li>
+    <li><b>Only the two <i>constructive</i> methods produce cheap, readable detectors.</b> ACO builds a detector by adding
+    features one at a time; GP builds a formula out of small pieces. Both stop early, because growing costs them. The
+    result is about <b>6 cost units instead of 31 — one fifth of the on-board computation</b> — at a similar MCC to the
+    dense methods.</li>
+    <li><b>Fighting an adapting enemy helps almost everyone.</b> Co-evolution raises the score against adaptive attackers
+    for GA (+0.02), PSO (+0.04), ABC (+0.06) and ACO (+0.02). <b>GP is the exception (−0.04)</b>: its search space is far
+    larger, so 120 generations against a moving target is not always enough. That is a <b>negative result about our own
+    chosen method — and we report it.</b></li>
+  </ol>
+  <p><b>The overall verdict:</b> if all you want is raw accuracy, and every car has unlimited computing power, then
+  <b>do not use a metaheuristic at all</b> — use the plain classifier, it is more accurate. Population-based search earns
+  its place when the detector must be <b>cheap</b>, <b>readable</b> and <b>hard to shake off once the attacker adapts</b>.
+  And then it is the <b>representation</b> — a tree or a trail, not a vector — that buys you those properties.</p>
+</div>
+
+<h3><span class="tab-tag">TAB 7</span> Reproduce</h3>
+<p>The exact commands, the default parameters with a justification for each, and an honest list of limitations: the VANET
+world is a <b>synthetic generator</b>, not real traffic traces; the attacker can only suppress symptoms, not forge trust
+history or coordinate with other attackers; and co-evolution carries no convergence guarantee — which is exactly why the
+champion is chosen from an <b>archive</b>, scored on a fresh validation batch, instead of being taken from the last
+generation. Every random number comes from a <b>seeded</b> generator, so the same seed reproduces the same run exactly, in
+the browser and in Node alike.</p>
+
+<!-- ================================================================= -->
+<h2 class="pagebreak">PART 2 — Tomorrow: the step-by-step demo</h2>
+
+<div class="box warn">
+  <h4>Do these three things <i>before</i> you walk in</h4>
+  <ol>
+    <li><b>Open the app once</b> and click through all seven tabs, so everything is loaded and you know where the buttons
+    are.</li>
+    <li><b>Press "Run all 5 methods" once</b> (Tab 6) and let it finish, so you have already seen the output and it cannot
+    surprise you in front of the teacher.</li>
+    <li><b>Have both PDFs open in other browser tabs:</b> this document and <span class="mono">Task3_Complete_Guide.pdf</span>.</li>
+  </ol>
+</div>
+
+<h3>The ten-minute script</h3>
+
+<h4><span class="clock">0:00–0:45</span> · Open on Tab 0 (Start here)</h4>
+<p><b>Do:</b> nothing — just show the page.<br>
+<b>Say:</b> "Population-based algorithms keep many possible answers alive at once instead of improving a single one. Nature
+already does this — evolution keeps a whole population, an ant colony sends many ants, birds search as a flock. I
+implemented five of these algorithms and applied all five to one problem."<br>
+<b>Then point at the glossary:</b> "Every term is defined in plain words, so this is followable without an AI background."</p>
+
+<h4><span class="clock">0:45–2:00</span> · Tab 1 (Understanding) — the three roles</h4>
+<p><b>Say:</b> "You asked what <i>class</i> of problem these algorithms solve. My answer is not a list — it is three roles.
+Role I: the population <b>is</b> the answer — routes, schedules. That is the basic tier we were told to go beyond. Role II:
+the population invents an <b>artifact</b> — a formula, an antenna, a molecule. Role III: it <b>tunes another AI model</b>.
+Both papers we were given sit in Roles II and III. <b>My project is Role II</b> — I evolve the decision rule itself."</p>
+
+<h4><span class="clock">2:00–3:00</span> · Tab 2 (Literature) — two examples and the criticism</h4>
+<p><b>Say:</b> "Two examples from the exceptional tier. FunSearch evolved computer programs and discovered <b>new
+mathematics</b> — published in <i>Nature</i>. And NASA's ST5 antenna was designed by an evolutionary algorithm: it looks like
+a bent paperclip, no engineer would ever draw it, and it <b>flew in space</b>."<br>
+<b>Then scroll to the criticism box:</b> "A real literature review needs a counterweight. Many 'new' swarm algorithms are
+just GA or PSO with a new animal's name. My rule is: <b>justify the mechanism, not the metaphor</b> — and in Tab 6 my own
+experiment reproduces that criticism."</p>
+
+<h4><span class="clock">3:00–5:00</span> · Tab 3 (Labs) — break the algorithms live</h4>
+<p>This is the part they will remember. Perform all three demo moves from Part 1:</p>
+<ol>
+  <li><b>GA:</b> k = 12, elitism = 10, mutation = 0 → diversity crashes to 0.000 and fitness flatlines. <i>"Premature
+  convergence."</i> Then set <b>immigration = 6</b> → diversity recovers to ≈1.25. <i>"And there is the cure, live."</i></li>
+  <li><b>PSO:</b> c₂ = 3, c₁ = 0 → the swarm collapses into a single point. <i>"Social pull with no personal memory makes a
+  mob."</i></li>
+  <li><b>ACO:</b> ρ = 0 → the colony locks onto a bad loop. <i>"Evaporation is how a colony forgets. Remove it and the first
+  lucky path becomes a trap."</i></li>
+</ol>
+<p class="small">If time runs short, do <b>only the GA one</b> — it shows a failure <i>and</i> its cure in thirty seconds.</p>
+
+<h4><span class="clock">5:00–6:00</span> · Tab 4 (Our problem)</h4>
+<p><b>Say:</b> "Cars broadcast messages about themselves ten times a second. Some cars lie — flooding the channel, faking
+identities, reporting false positions, or silently swallowing messages. I want a detector that is <b>cheap</b> (it runs on
+a car's small computer), <b>readable</b> (a safety engineer must be able to see why a car was flagged), and <b>hard to
+fool</b> (attackers adapt). I gave each of the 20 features a real computation cost, and I <b>hid three traps</b>: two
+pure-noise features and one duplicate. A good search should ignore all three."<br>
+<b>Then the clever bit:</b> "An attacker can hide its symptoms — but hiding a symptom means throttling its own attack, so it
+must choose between being <b>invisible</b> and being <b>harmful</b>. Without that constraint, evolution would simply produce
+attackers that behave like ordinary cars."</p>
+
+<h4><span class="clock">6:00–7:30</span> · Tab 5 (Solution) — run the arms race</h4>
+<p><b>Do:</b> press <b>Run 120 gens</b>. While it runs, explain the two charts: the detector's F1 climbing on the left, the
+attackers' evasion climbing on the right — the see-saw.<br>
+<b>Then point at the evolved rule</b> underneath: "This is the artifact. Nobody wrote it — it was <b>grown</b>. And you can
+read it."<br>
+<b>Then the honesty moment:</b> "Our first fitness function was F1, and evolution cheated it — a rule that flags every car
+scores 0.53. We switched to MCC, which scores that same lazy rule zero. That is the slide deck's 'deceptive fitness'
+warning, hit for real, and it is in the report."</p>
+
+<h4><span class="clock">7:30–9:30</span> · Tab 6 (Compare) — the climax</h4>
+<p><b>Do:</b> press <b>Run all 5 methods + baseline</b>. Warn them that the page freezes for about eight seconds.<br>
+<b>Say while it runs:</b> "One algorithm proves nothing, so I solved the <b>same</b> problem with all five — the same
+fitness function, the same attackers. Only the representation changes."<br>
+<b>When the table appears, deliver the three findings:</b></p>
+<ul>
+  <li>"GA, PSO and ABC all search a <b>weight vector</b>, and all three end up reading 16 to 18 of the 20 features.
+  <b>Look — PSO even kept the noise decoys I planted.</b> They pay nearly the full cost of reading everything, and still
+  score worse than just reading everything."</li>
+  <li>"Only ACO and GP — the two methods that <b>build</b> their answer piece by piece — produce cheap detectors: about
+  <b>6 cost units instead of 31</b>, roughly one fifth of the computation, at a similar MCC."</li>
+  <li>"Co-evolution helped GA, PSO, ABC and ACO. It <b>did not</b> help GP — minus 0.04. That is a negative result about my
+  own chosen method, and I am reporting it rather than hiding it."</li>
+</ul>
+<p><b>Then land the conclusion:</b> "So the honest answer is this. If you have unlimited computing power in every car, don't
+use a metaheuristic at all — the plain classifier is more accurate. These algorithms earn their place when the detector must
+be <b>cheap, readable and robust</b> — and it is the <b>representation</b>, not the animal in the algorithm's name, that buys
+you that."</p>
+
+<h4><span class="clock">9:30–10:00</span> · Tab 7 (Reproduce) — close on rigour</h4>
+<p><b>Say:</b> "Everything is seeded, so any number I have shown can be reproduced exactly with one command. And here are my
+limitations: it is a synthetic VANET world, not real traces; the attacker can only suppress symptoms; and co-evolution has
+no convergence guarantee — which is why the champion is picked from an archive on a fresh validation batch rather than from
+the last generation."</p>
+
+<h3>The commands, if they ask you to prove it</h3>
+<pre>node scripts/run_comparison.mjs 2026 7 13 42 101              # the 5-method comparison table
+node scripts/run_experiments.mjs 2026 7 13 42 101 314 271 999 # the GP-vs-baseline experiment</pre>
+
+<div class="box key">
+  <h4>Questions they are likely to ask — and your answers</h4>
+  <p><b>"Why Genetic Programming and not PSO?"</b> — Because my answer is a <b>tree-shaped formula</b>. PSO moves a point
+  through continuous space, and a tree has no velocity, so PSO literally cannot represent my solution. ACO builds solutions
+  step by step, which is why it also does well here. <b>The representation decides the algorithm</b>, not the other way
+  round.</p>
+  <p><b>"Your accuracy is lower than the baseline. Isn't that a failure?"</b> — On raw accuracy the baseline does win. But it
+  reads all 20 features (cost 31 versus 6), it cannot be read or audited by a human, and it <b>degrades the most</b> when
+  attackers adapt (−0.28 F1, against −0.006 for ACO). The finding is a trade: <b>cost and robustness against peak
+  accuracy</b>. The No Free Lunch theorem predicts exactly this kind of trade-off.</p>
+  <p><b>"Is this a real dataset?"</b> — No, and I say so openly. It is a seeded synthetic generator modelled on the VeReMi
+  VANET misbehaviour dataset. It is a controlled testbed for the <i>adversarial dynamics</i>, not a claim about real-world
+  accuracy figures. Using real traces is the obvious next step.</p>
+  <p><b>"What is MCC, and why not accuracy?"</b> — The Matthews Correlation Coefficient. With 36% attackers in a batch, a
+  rule that flags every car scores 0.53 on F1 but exactly <b>0</b> on MCC. F1 and accuracy both reward that degenerate rule;
+  MCC does not. This is documented (Chicco &amp; Jurman, 2020) — and we ran into it for real.</p>
+  <p><b>"Why did co-evolution not help GP?"</b> — GP searches the space of all expression trees, which is vastly larger than
+  a 21-number vector, so it converges more slowly. Against a moving target, with only 120 generations, it sometimes chases
+  the attackers instead of settling. More generations, or a larger hall of fame, is what I would try next.</p>
+  <p><b>"What would you do with more time?"</b> — Real VeReMi traces; a bigger action space for the attacker (forging trust
+  history, coordinating across vehicles); and many more generations per method, with proper significance tests across seeds
+  rather than five.</p>
+</div>
+
+</body>
+</html>

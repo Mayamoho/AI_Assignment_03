@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Lab 3 — Population-Based &amp; Swarm Intelligence</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c232c; --line:#2a323d;
+    --ink:#e6edf3; --muted:#9aa7b4; --accent:#5aa9ff; --accent2:#7ee787;
+    --warn:#ffb86b; --bad:#ff7b72; --good:#7ee787;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f6f8fa; --panel:#fff; --panel2:#f0f3f6; --line:#d8dee4;
+           --ink:#1f2328; --muted:#5a6572; --accent:#0969da; --accent2:#1a7f37;
+           --warn:#9a6700; --bad:#cf222e; --good:#1a7f37; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:22px 24px 0;max-width:1180px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 4px}
+  h2{font-size:18px;margin:26px 0 8px}
+  h3{font-size:15px;margin:18px 0 6px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  main{max-width:1180px;margin:0 auto;padding:0 24px 60px}
+  nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:20px;
+      position:sticky;top:0;background:var(--bg);padding-top:8px;z-index:5}
+  nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);
+    padding:9px 13px;font-size:13.5px;cursor:pointer;font-weight:600;white-space:nowrap}
+  nav button:hover{color:var(--ink)}
+  nav button.on{color:var(--accent);border-bottom-color:var(--accent)}
+  section{display:none} section.on{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .lab{display:grid;grid-template-columns:260px 1fr;gap:16px}
+  @media(max-width:820px){ .lab{grid-template-columns:1fr} }
+  label.ctl{font-size:12px;color:var(--muted);margin:10px 0 2px;
+            display:flex;justify-content:space-between;gap:8px}
+  label.ctl b{color:var(--ink);font-family:var(--mono);font-weight:600}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  select{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+         border-radius:6px;padding:5px 7px;font-size:13px}
+  .btns{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+  button.act{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:7px 13px;
+             font-weight:600;font-size:13px;cursor:pointer}
+  button.act.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+  button.act:disabled{opacity:.45;cursor:default}
+  canvas{width:100%;display:block;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+  .stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .stat .v{font-size:19px;font-weight:700;font-family:var(--mono);margin-top:2px}
+  code,.mono{font-family:var(--mono);font-size:12.5px}
+  pre{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;
+      overflow-x:auto;font-family:var(--mono);font-size:12.5px;margin:8px 0}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+  td.num{font-family:var(--mono);text-align:right}
+  .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;
+       border:1px solid var(--line);background:var(--panel2);color:var(--muted);margin:0 4px 4px 0}
+  .tag.hot{color:var(--accent2);border-color:var(--accent2)}
+  .tag.base{color:var(--warn);border-color:var(--warn)}
+  .good{color:var(--good)} .bad{color:var(--bad)}
+  ul{margin:6px 0;padding-left:20px} li{margin:3px 0}
+  a{color:var(--accent)}
+  .note{border-left:3px solid var(--accent);padding-left:12px;color:var(--muted);font-size:13.5px;margin:10px 0}
+  .rule{background:var(--panel2);border:1px dashed var(--accent);border-radius:8px;padding:12px;
+        font-family:var(--mono);font-size:13px;word-break:break-word;line-height:1.7}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header>
+  <h1>Population-Based &amp; Swarm Intelligence — AI Lab 3</h1>
+  <p class="sub">Study, literature scan, problem establishment, and a working implementation:
+     <b>adversarially co-evolved symbolic detection rules for VANET intrusion detection</b>.
+     Everything on this page runs live in your browser.</p>
+</header>
+
+<main>
+<nav id="nav"></nav>
+
+<!-- ===================== 0. START HERE ===================== -->
+<section id="tab-start">
+  <h2>Start here — read this first if the topic is new to you</h2>
+
+  <div class="card">
+    <h3>The big idea, in one minute</h3>
+    <p>Imagine you have lost your keys in a huge dark field. One person walking around with a torch is <b>slow</b>: they
+    might search one corner forever and never find the keys. Now imagine <b>a hundred people</b> spread across the field.
+    Each one shouts how "warm" their spot feels. Everyone drifts toward whoever is warmest, but a few keep wandering off
+    to check strange corners. Very quickly, the crowd finds the keys.</p>
+
+    <p>That is the whole idea of a <b>population-based algorithm</b>. Instead of improving <i>one</i> answer, the computer
+    keeps <b>many possible answers alive at the same time</b>, scores each one, throws away the bad ones, and builds the
+    next batch of answers out of the good ones. Repeat a few hundred times, and good answers appear — even for problems
+    nobody knows how to solve directly.</p>
+
+    <p class="note">These methods are called <b>nature-inspired</b> because nature already does this. Evolution keeps a
+    whole population of animals, not one. An ant colony sends out hundreds of ants, not one. A flock of birds searches
+    together. The algorithms in this app are copies of those tricks, written in code.</p>
+
+    <h3>The five algorithms in this app, in one line each</h3>
+    <div class="grid g2">
+      <div class="stat"><div class="k">GA — Genetic Algorithm</div>
+        <p style="font-size:13.5px;margin:6px 0 0"><b>Copies evolution.</b> Answers "mate" with each other to make
+        children, children get small random changes, the fittest survive. Good for almost anything.</p></div>
+      <div class="stat"><div class="k">PSO — Particle Swarm Optimization</div>
+        <p style="font-size:13.5px;margin:6px 0 0"><b>Copies a flock of birds.</b> Every answer is a bird flying through
+        the space of possible answers, pulled toward its own best spot and the flock's best spot.</p></div>
+      <div class="stat"><div class="k">ACO — Ant Colony Optimization</div>
+        <p style="font-size:13.5px;margin:6px 0 0"><b>Copies ants.</b> Ants leave a smell trail on good paths, the smell
+        slowly fades, and the strongest trail becomes the shortest route. Good for routes and orderings.</p></div>
+      <div class="stat"><div class="k">ABC — Artificial Bee Colony</div>
+        <p style="font-size:13.5px;margin:6px 0 0"><b>Copies bees.</b> Bees work good food sources, tell the hive about
+        them, and <i>abandon</i> a source that stops paying off — sending scouts somewhere completely new.</p></div>
+      <div class="stat"><div class="k">GP — Genetic Programming</div>
+        <p style="font-size:13.5px;margin:6px 0 0"><b>Evolution, but the answer is a formula.</b> Instead of evolving
+        numbers, it evolves a small readable equation you can print out and check by eye.</p></div>
+      <div class="stat"><div class="k">And one control: GNB</div>
+        <p style="font-size:13.5px;margin:6px 0 0"><b>No searching at all.</b> A plain textbook classifier that reads
+        every feature. We include it to ask the honest question: <i>is all this evolution even worth it?</i></p></div>
+    </div>
+
+    <p class="note"><b>We solve our problem with all five, then compare them.</b> Not one method with an excuse — five
+    methods on the same problem, the same scoring, the same enemies. Tab 6 shows the head-to-head result, and it contains
+    a surprise.</p>
+
+    <h3>What this app is</h3>
+    <p>This app is the whole Lab-3 assignment made clickable. It is not a slideshow — every algorithm on the page is
+    <b>really running in your browser</b> while you watch. The tabs go in order, and each tab answers one question the
+    teacher asked:</p>
+
+    <div class="scroll">
+    <table>
+      <tr><th>Tab</th><th>The question it answers</th><th>What you can do there</th></tr>
+      <tr><td><b>1 · Understanding</b></td><td>What kind of problems is this family of algorithms actually for?</td><td>Read. No buttons.</td></tr>
+      <tr><td><b>2 · Literature</b></td><td>What amazing things have researchers already done with them?</td><td>Read. No buttons.</td></tr>
+      <tr><td><b>3 · GA / PSO / ACO labs</b></td><td>How do the three classic algorithms actually work?</td><td><b>Play.</b> Three live simulations with sliders. You can even break them on purpose.</td></tr>
+      <tr><td><b>4 · Our problem</b></td><td>What problem did <i>we</i> choose to solve, and why is it not a boring one?</td><td>Read. No buttons.</td></tr>
+      <tr><td><b>5 · Solution (live)</b></td><td>Does our idea actually work?</td><td><b>Run it.</b> Watch the detectors and the attackers evolve against each other.</td></tr>
+      <tr><td><b>6 · Compare all 5 methods</b></td><td>Which algorithm is actually best for <i>this</i> problem — and is any of it better than not searching at all?</td><td><b>Run the head-to-head.</b> All five methods, one table. This is the climax.</td></tr>
+      <tr><td><b>7 · Reproduce</b></td><td>Can anyone check our numbers?</td><td>Read. Copy the command.</td></tr>
+    </table>
+    </div>
+
+    <h3>Words you will meet (the only jargon you need)</h3>
+    <div class="scroll">
+    <table>
+      <tr><th>Word</th><th>What it really means</th></tr>
+      <tr><td><b>Individual / candidate</b></td><td>One possible answer. One "person in the field".</td></tr>
+      <tr><td><b>Population</b></td><td>All the possible answers we are keeping alive right now (typically 30–100 of them).</td></tr>
+      <tr><td><b>Fitness</b></td><td>The score of one answer. Higher = better. <b>You</b> decide how to score.</td></tr>
+      <tr><td><b>Generation</b></td><td>One round: score everyone, keep the good ones, make new ones. Repeat.</td></tr>
+      <tr><td><b>Selection</b></td><td>Choosing which answers get to be parents. Better answers should win more often — but not <i>always</i>, or everyone becomes identical.</td></tr>
+      <tr><td><b>Crossover</b></td><td>Mixing two parent answers to make a child. This <b>reuses</b> what already works.</td></tr>
+      <tr><td><b>Mutation</b></td><td>A small random change in a child. This <b>tries new things</b> nobody has tried.</td></tr>
+      <tr><td><b>Elitism</b></td><td>Copying the very best answer straight into the next round so it is never lost by bad luck.</td></tr>
+      <tr><td><b>Diversity</b></td><td>How different the answers are from each other. If it hits zero, the search is dead.</td></tr>
+      <tr><td><b>Premature convergence</b></td><td>The failure everyone fears: all answers become the same too early, and the search stops improving while it is still bad.</td></tr>
+      <tr><td><b>Local optimum</b></td><td>A spot that is better than everything nearby but still not the best overall. A small hill next to a mountain.</td></tr>
+      <tr><td><b>VANET</b></td><td>Vehicular Ad-hoc Network — cars talking to each other by radio ("I am here, going 60 km/h"). Our project protects that network from liars.</td></tr>
+    </table>
+    </div>
+
+    <h3>The one sentence that explains our project</h3>
+    <p class="note">Cars broadcast messages about themselves. Some cars <b>lie</b> (they are attackers). We use evolution to
+    <b>grow a small readable formula</b> that spots the liars — and we make the liars evolve too, so our formula has to stay
+    good even when the attackers learn to hide. That is the whole project.</p>
+  </div>
+</section>
+
+<!-- ===================== 1. UNDERSTANDING ===================== -->
+<section id="tab-understanding">
+  <h2>Step 1 &amp; 3 — What kind of problems can these algorithms solve?</h2>
+
+  <div class="card">
+    <h3>In plain words</h3>
+    <p>A population-based algorithm keeps <b>many possible answers alive at once</b>, gives each one a score (the
+    <b>fitness</b>), and builds the next batch of answers out of the ones that scored well. It does not need any
+    mathematics about the <i>shape</i> of the problem. It does not need the problem to be smooth, or continuous, or
+    written as a neat equation. It only needs <b>one thing</b>: a way to look at an answer and say "this one is worth
+    7 points, that one is worth 3".</p>
+
+    <p>That single requirement is what makes this family so widely usable — and it is also the honest test of whether you
+    should use it at all.</p>
+
+    <h3>When to use it (and when not to)</h3>
+    <div class="grid g2">
+      <div class="stat"><div class="k good">Use it when…</div>
+        <p style="font-size:13.5px;margin:6px 0 0">
+        • the number of possible answers is <b>astronomically large</b>, so you can't check them all;<br>
+        • you <b>cannot do calculus</b> on the problem — the answer is a route, a subset, a formula, a molecule, not a
+        smooth number;<br>
+        • you can <b>score</b> an answer even though you cannot <b>build</b> a good one;<br>
+        • the problem has <b>many traps</b> (local optima) that a single searcher would fall into;<br>
+        • the goal itself <b>moves</b> over time (someone is fighting back).</p></div>
+      <div class="stat"><div class="k bad">Do not use it when…</div>
+        <p style="font-size:13.5px;margin:6px 0 0">
+        • an ordinary maths method already solves it exactly (don't bring evolution to a calculus problem);<br>
+        • scoring even <i>one</i> answer is enormously expensive — these methods need thousands of scores;<br>
+        • you need a <b>guarantee</b> that the answer is the best possible. These are heuristics: they find good answers,
+        not provably perfect ones.</p></div>
+    </div>
+
+    <h3>The three jobs these algorithms do — this is the heart of the whole lab</h3>
+    <p>We read a lot of research papers (next tab). Every single use of these algorithms turned out to be one of just
+    <b>three jobs</b>. Understanding these three is the "overall understanding" the teacher asked for. Think of it as
+    <i>what the population is searching for</i>:</p>
+    <div class="grid g3">
+      <div class="stat"><div class="k">Role I — the answer itself</div>
+        <p style="font-size:13.5px;margin:6px 0 0">The population searches for <b>the final answer</b>: the shortest
+        route, the best schedule, the best set of numbers.<br><br>
+        <span class="tag base">basic</span> This is the ordinary, expected use — delivery routes, tuning a learning rate,
+        picking features. Real, useful, and <i>not</i> what earns marks.</p></div>
+      <div class="stat"><div class="k">Role II — a thing that does the work</div>
+        <p style="font-size:13.5px;margin:6px 0 0">The population searches for <b>an object you then go and use</b>: a
+        formula, a radio antenna, a quantum circuit, a new medicine molecule, a computer program.<br><br>
+        <span class="tag hot">exceptional</span> Evolution is not giving you a number — it is <b>inventing something</b>.
+        <b>Our project is here.</b></p></div>
+      <div class="stat"><div class="k">Role III — a tuner for another AI</div>
+        <p style="font-size:13.5px;margin:6px 0 0">The population searches for the <b>settings of a different model</b> —
+        usually a neural network. The swarm never touches the data; it only tunes the model that does.<br><br>
+        <span class="tag hot">exceptional</span> This is the most common use in recent security papers, including one of
+        the two papers given to us.</p></div>
+    </div>
+
+    <h3>Why we chose Role II</h3>
+    <p>Role I is the tier the teacher explicitly called "the basic things" — so a project there earns nothing. Role III
+    is mostly gluing a library onto a neural network. Role II is where these algorithms do something <b>nothing else can
+    do</b>: they hand you back a <b>result a human can read</b>, which is itself the decision-maker. So our project
+    evolves the detection <i>rule</i> — a small equation you can print out and check — instead of evolving the settings
+    of a black box.</p>
+
+    <h3>How these algorithms fail (be honest about this — teachers love it)</h3>
+    <ul>
+      <li><b>Premature convergence.</b> All the answers become identical too early. Exploration stops and a mediocre
+      answer wins. <i>Cures:</i> more mutation, keep fewer "elite" copies, don't always pick the very best parent, keep a
+      bigger population, and add fresh random newcomers (immigration). <b>You can watch this happen — and cure it — in
+      the GA lab.</b></li>
+      <li><b>A misleading score.</b> If your fitness function does not reflect the real goal, evolution will happily
+      cheat it. <b>This actually happened to us</b> — the story is at the bottom of the Solution tab, and we left it in
+      the report on purpose.</li>
+      <li><b>Bloat.</b> In Genetic Programming, formulas grow into monsters — hundreds of terms — without getting any
+      better. Cure: subtract a penalty for size, so a big formula must <i>earn</i> its size.</li>
+      <li><b>No guarantee.</b> Nobody can promise the answer is the best possible one. These methods find good answers,
+      not certified perfect ones.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== 2. LITERATURE ===================== -->
+<section id="tab-literature">
+  <h2>Step 2 — What have researchers already done with these algorithms?</h2>
+  <p class="sub">The teacher's instruction: "the idea is not new — find the <b>exceptional</b>, out-of-the-box problems
+     people have solved." So this tab has two levels: the ordinary uses (which we mention and move past), and the
+     genuinely surprising ones (where the marks are).</p>
+
+  <div class="card">
+    <h3><span class="tag base">basic</span> Level 1: the ordinary uses — real, but everybody does them</h3>
+    <p>Finding the shortest delivery route (the classic "travelling salesman" problem); tuning the settings of a machine
+    learning model; picking which measurements to keep and which to throw away; grouping similar things together;
+    sharing out limited resources. These all genuinely work — they are simply the <b>floor</b>, not the ceiling. The
+    course slides list exactly this set as the standard examples, and the teacher told us not to build the report on
+    them.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="tag hot">exceptional</span> Level 2 (Role II): evolution that <i>invents a thing</i></h3>
+    <p>In all six examples below, evolution does not return a number — it returns an <b>object</b>: a program, a piece of
+    hardware, a molecule, a sentence. This is the surprising tier.</p>
+    <div class="grid g2">
+      <div class="stat">
+        <div class="k">It discovered new mathematics</div>
+        <p style="font-size:13.5px;margin:6px 0 0"><b>FunSearch</b> (<i>Nature</i>, 2024) and <b>AlphaEvolve</b>
+        (DeepMind, 2025) evolve <b>computer programs</b>. An AI writes candidate programs; evolution keeps the best and
+        breeds them. The result was a genuinely <b>new mathematical construction</b> no human had found, plus a
+        matrix-multiplication method faster than the famous 1969 one, plus real savings in Google's data centres.</p>
+      </div>
+      <div class="stat">
+        <div class="k">It designed hardware that flew in space</div>
+        <p style="font-size:13.5px;margin:6px 0 0">NASA needed a radio antenna for its <b>ST5 mission</b>. A genetic
+        algorithm designed one. It looks like a <b>bent paperclip</b> — no engineer would ever draw that shape — yet it
+        matched the human design and <b>flew in space</b>. First evolved object in orbit.</p>
+      </div>
+      <div class="stat">
+        <div class="k">It designs quantum computer circuits</div>
+        <p style="font-size:13.5px;margin:6px 0 0">GA4QCO (2023) and PSO circuit synthesis (2025) evolve the
+        <b>sequence of quantum gates</b> itself. There is no formula to differentiate here — you can only try a circuit
+        and see if it works. Perfect territory for a population.</p>
+      </div>
+      <div class="stat">
+        <div class="k">It invents new medicines</div>
+        <p style="font-size:13.5px;margin:6px 0 0">In <b>de novo drug design</b>, one "individual" is a <b>molecule that
+        does not exist yet</b>. Fitness = how well it sticks to the target protein, minus how toxic and how hard to make
+        it is. The number of possible molecules is larger than the number of atoms in the solar system, so you can never
+        check them all — you can only evolve toward good ones.</p>
+      </div>
+      <div class="stat">
+        <div class="k">It writes prompts for ChatGPT-style models</div>
+        <p style="font-size:13.5px;margin:6px 0 0"><b>EvoPrompt</b> (ICLR 2024) evolves the <b>English sentences</b> you
+        type into a language model. The "chromosome" is a sentence; the AI itself performs the crossover and mutation.
+        Up to 25% better than prompts written by humans. About as far from "delivery routes" as you can get.</p>
+      </div>
+      <div class="stat">
+        <div class="k">It even improves itself</div>
+        <p style="font-size:13.5px;margin:6px 0 0">2025 work evolves <b>the swarm algorithms themselves</b>, with an AI in
+        the loop. The optimiser has become the thing being optimised.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="tag hot">exceptional</span> Level 2 (Role III): the swarm as a tuner for a neural network</h3>
+    <p><b>The two papers our teacher gave us both live here — and they are the bridge to our own project.</b></p>
+    <ul>
+      <li><b>Paper 1 — Aslan &amp; Sen (2023):</b> cars must decide which other cars to trust. Instead of a human writing
+      the trust formula, they let <b>Genetic Programming evolve the formula</b>. And because the fraction of bad cars on
+      the road <i>changes over time</i>, the algorithm keeps re-evolving to chase the moving target. This is Role II
+      <b>plus a moving goal</b> — and it is the direct ancestor of our own project.</li>
+      <li><b>Paper 2 — Gopi et al. (2025):</b> a deep neural network detects attacks in car networks, and a swarm
+      algorithm (named after <b>tuna fish</b>) tunes the network's settings. Result: about 98.7% accuracy. This is pure
+      Role III — the swarm never looks at a single message, it only tunes the model that does.</li>
+      <li>Dozens of near-identical papers exist: salp swarm, whale optimisation, grey wolf, beetles, birds… <b>Same
+      shape, different animal.</b> Notice that pattern — it comes back in the criticism box below.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>The strangest places these algorithms turned up</h3>
+    <ul>
+      <li><b>Cancer treatment.</b> Swarms of tiny <b>microrobots</b> steered through the human body, controlled with
+      swarm rules (2025).</li>
+      <li><b>Coal-mine air supply.</b> A "beetle swarm" algorithm regulates ventilation air volume — if it fails, people
+      die. Safety-critical industrial control.</li>
+      <li><b>Statistics itself.</b> Fitting statistical models, designing experiments, filling in missing data — problems
+      from a completely different branch of science, rewritten as "find the best candidate" and handed to a swarm.</li>
+      <li><b>Factories, walking robots, drone fleets.</b> Task sharing in sensor networks; helping a two-legged robot
+      recover when pushed; configuring swarms of drones.</li>
+    </ul>
+
+    <h3>The criticism — a real literature review must include this</h3>
+    <p class="note">There is a serious complaint in this field, and mentioning it will impress an examiner. Researchers
+    keep publishing "new" algorithms named after new animals — puffins, quokkas, starfish, tuna, dogfights — but a famous
+    paper called <b>"Metaheuristics — the Metaphor Exposed"</b>, and a 2025 review, show that many of them are just
+    <b>the genetic algorithm or PSO wearing a costume</b>: new animal, identical mathematics, unfair benchmarks.<br><br>
+    <b>The lesson we follow: justify the mechanism, not the metaphor.</b> We use Genetic Programming because our answer is
+    a <i>tree-shaped formula</i> and GP is the only one of the four that can breed trees — not because a new animal was
+    available this year.</p>
+  </div>
+</section>
+
+<!-- ===================== 3. FOUNDATIONS ===================== -->
+<section id="tab-foundations">
+  <h2>Step 3 — The three classic algorithms, running live</h2>
+  <p class="sub">This is the theory from the course slides, but <b>executable</b>. Move a slider and the algorithm
+     restarts with your setting. The best way to learn them is to <b>break them on purpose</b> — each lab has a
+     "try this" experiment that makes the algorithm fail, so you can see <i>why</i> each part exists.</p>
+
+  <div class="card" style="border-color:var(--accent)">
+    <h3>How to read the pictures (all three labs)</h3>
+    <div class="grid g2">
+      <div>
+        <p style="margin:0"><b>The left picture is the problem.</b> It is a "map" of every possible answer. Bright areas
+        are good answers, dark areas are bad ones. The white dots are the population — the answers currently alive. Watch
+        them crawl toward the bright spots. (In the ant lab, the map is instead a set of cities, and the lines are the
+        route.)</p>
+      </div>
+      <div>
+        <p style="margin:0"><b>The right picture is the score over time.</b> The x-axis is generations (rounds). The
+        blue line is the <b>best score found so far</b> — it should climb. The grey line is the <b>average</b> of the
+        whole population. The orange line is <b>diversity</b>: how spread out / how different the answers still are.
+        <b>If the orange line hits zero, the search is dead</b> — every answer has become the same.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>1. Genetic Algorithm — evolution, copied into code</h3>
+    <p class="sub"><b>What it is doing:</b> each dot is one guess at the answer, written as two numbers (x, y). Every
+       round, the good guesses "have children" together (crossover), the children get small random nudges (mutation),
+       and the bad guesses die. Fitness = how bright the spot is. Nothing more clever than that.</p>
+    <div class="lab">
+      <div>
+        <label class="ctl">Landscape</label>
+        <select id="ga-land">
+          <option value="rastrigin">Rastrigin (many local optima)</option>
+          <option value="ackley">Ackley (flat basin, sharp well)</option>
+          <option value="sphere">Sphere (unimodal)</option>
+        </select>
+        <label class="ctl">Selection</label>
+        <select id="ga-sel">
+          <option value="tournament">Tournament</option>
+          <option value="roulette">Roulette wheel</option>
+          <option value="rank">Rank-based</option>
+        </select>
+        <label class="ctl">Population <b id="ga-pop-v">40</b></label>
+        <input type="range" id="ga-pop" min="10" max="200" step="10" value="40">
+        <label class="ctl">Tournament size k <b id="ga-k-v">3</b></label>
+        <input type="range" id="ga-k" min="2" max="12" step="1" value="3">
+        <label class="ctl">Crossover rate <b id="ga-cx-v">0.90</b></label>
+        <input type="range" id="ga-cx" min="0" max="1" step="0.05" value="0.9">
+        <label class="ctl">Mutation rate <b id="ga-mu-v">0.15</b></label>
+        <input type="range" id="ga-mu" min="0" max="1" step="0.05" value="0.15">
+        <label class="ctl">Mutation sigma <b id="ga-sg-v">0.35</b></label>
+        <input type="range" id="ga-sg" min="0.02" max="2" step="0.02" value="0.35">
+        <label class="ctl">Elitism <b id="ga-el-v">2</b></label>
+        <input type="range" id="ga-el" min="0" max="10" step="1" value="2">
+        <label class="ctl">Immigration (random individuals/gen) <b id="ga-im-v">0</b></label>
+        <input type="range" id="ga-im" min="0" max="10" step="1" value="0">
+        <div class="btns">
+          <button class="act" id="ga-run">Run</button>
+          <button class="act ghost" id="ga-step">Step</button>
+          <button class="act ghost" id="ga-reset">Reset</button>
+        </div>
+      </div>
+      <div>
+        <div class="grid g2">
+          <canvas id="ga-canvas" height="330"></canvas>
+          <canvas id="ga-chart" height="330"></canvas>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>best fitness</span>
+          <span><i style="background:var(--muted)"></i>mean fitness</span>
+          <span><i style="background:var(--warn)"></i>diversity (σ of genes, right axis)</span>
+        </div>
+        <div class="grid g3" style="margin-top:10px">
+          <div class="stat"><div class="k">Generation</div><div class="v" id="ga-gen">0</div></div>
+          <div class="stat"><div class="k">Best fitness</div><div class="v" id="ga-best">—</div></div>
+          <div class="stat"><div class="k">Diversity</div><div class="v" id="ga-div">—</div></div>
+        </div>
+        <p class="note">Try it: tournament, k = 12, elitism = 10, mutation = 0. Diversity crashes within ~15 generations
+        and best fitness flatlines on a local optimum — that is <b>premature convergence</b>, exactly the failure mode
+        the slides warn about. Now push <b>immigration</b> to 6 without touching anything else: fresh random individuals
+        re-inject variety every generation, diversity stops collapsing, and the search escapes. That is the slides'
+        last diversity mechanism, and the other four (mutation, controlled elitism, selection pressure, population
+        size) are the sliders above it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. Particle Swarm Optimization — a flock of birds hunting for food</h3>
+    <p class="sub"><b>What it is doing:</b> each dot is a bird <i>flying</i>. It remembers the best place it personally
+       visited (<b>pbest</b>) and hears about the best place <i>anyone</i> found (<b>gbest</b>). Each round it steers a
+       little toward both, keeps some of its old speed, and adds randomness. The famous formula
+       <span class="mono">v = w·v + c₁r₁(pbest − x) + c₂r₂(gbest − x)</span> is just those three pulls added up:
+       <b>keep going</b> (w) + <b>go to my best</b> (c₁) + <b>go to the flock's best</b> (c₂).</p>
+    <div class="lab">
+      <div>
+        <label class="ctl">Landscape</label>
+        <select id="pso-land">
+          <option value="rastrigin">Rastrigin</option>
+          <option value="ackley">Ackley</option>
+          <option value="sphere">Sphere</option>
+        </select>
+        <label class="ctl">Swarm size <b id="pso-n-v">30</b></label>
+        <input type="range" id="pso-n" min="5" max="120" step="5" value="30">
+        <label class="ctl">Inertia w <b id="pso-w-v">0.72</b></label>
+        <input type="range" id="pso-w" min="0" max="1.2" step="0.02" value="0.72">
+        <label class="ctl">Cognitive c₁ <b id="pso-c1-v">1.50</b></label>
+        <input type="range" id="pso-c1" min="0" max="3" step="0.1" value="1.5">
+        <label class="ctl">Social c₂ <b id="pso-c2-v">1.50</b></label>
+        <input type="range" id="pso-c2" min="0" max="3" step="0.1" value="1.5">
+        <div class="btns">
+          <button class="act" id="pso-run">Run</button>
+          <button class="act ghost" id="pso-step">Step</button>
+          <button class="act ghost" id="pso-reset">Reset</button>
+        </div>
+      </div>
+      <div>
+        <div class="grid g2">
+          <canvas id="pso-canvas" height="330"></canvas>
+          <canvas id="pso-chart" height="330"></canvas>
+        </div>
+        <div class="grid g3" style="margin-top:10px">
+          <div class="stat"><div class="k">Iteration</div><div class="v" id="pso-iter">0</div></div>
+          <div class="stat"><div class="k">gbest fitness</div><div class="v" id="pso-best">—</div></div>
+          <div class="stat"><div class="k">Swarm spread</div><div class="v" id="pso-div">—</div></div>
+        </div>
+        <p class="note">c₂ ≫ c₁ makes every particle dive at the global best and the swarm collapses; c₁ ≫ c₂ makes them
+        selfish and the swarm never agrees. This exploration/exploitation dial is why PSO is the default for
+        <i>continuous</i> tuning (Role III) — and why it is a poor fit for our tree-structured problem.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3. Ant Colony Optimization — ants finding the shortest delivery route</h3>
+    <p class="sub"><b>What it is doing:</b> 18 cities must be visited in one loop. Each round, every ant walks a complete
+       loop, choosing the next city with a mix of "where does the smell lead?" (pheromone, weight α) and "what is
+       nearby?" (distance, weight β). Ants that walked a <i>short</i> loop leave a <i>stronger</i> smell. Then all the
+       smell <b>fades a little</b> (evaporation, ρ) so old mistakes are forgotten. Thick lines = strong smell. The orange
+       line is a simple greedy route for comparison — the colony should beat it.</p>
+    <div class="lab">
+      <div>
+        <label class="ctl">Ants <b id="aco-n-v">20</b></label>
+        <input type="range" id="aco-n" min="5" max="60" step="5" value="20">
+        <label class="ctl">α (pheromone weight) <b id="aco-a-v">1.0</b></label>
+        <input type="range" id="aco-a" min="0" max="4" step="0.1" value="1">
+        <label class="ctl">β (distance heuristic) <b id="aco-b-v">3.0</b></label>
+        <input type="range" id="aco-b" min="0" max="8" step="0.2" value="3">
+        <label class="ctl">ρ (evaporation) <b id="aco-r-v">0.50</b></label>
+        <input type="range" id="aco-r" min="0" max="0.95" step="0.05" value="0.5">
+        <div class="btns">
+          <button class="act" id="aco-run">Run</button>
+          <button class="act ghost" id="aco-step">Step</button>
+          <button class="act ghost" id="aco-reset">Reset</button>
+        </div>
+      </div>
+      <div>
+        <div class="grid g2">
+          <canvas id="aco-canvas" height="330"></canvas>
+          <canvas id="aco-chart" height="330"></canvas>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>best tour so far</span>
+          <span><i style="background:var(--muted)"></i>mean ant tour</span>
+          <span><i style="background:var(--warn)"></i>greedy nearest-neighbour baseline</span>
+        </div>
+        <div class="grid g3" style="margin-top:10px">
+          <div class="stat"><div class="k">Iteration</div><div class="v" id="aco-iter">0</div></div>
+          <div class="stat"><div class="k">Best tour</div><div class="v" id="aco-best">—</div></div>
+          <div class="stat"><div class="k">vs greedy</div><div class="v" id="aco-vs">—</div></div>
+        </div>
+        <p class="note">Edge thickness = pheromone. Set ρ = 0 (no evaporation): early random tours are never forgotten
+        and the colony locks onto a mediocre loop. Evaporation <i>is</i> the forgetting mechanism — which is why ACO
+        suits problems solved by <b>sequential construction</b> (paths, orderings), and does not fit a problem whose
+        solution is a formula.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. PROBLEM ===================== -->
+<section id="tab-problem">
+  <h2>Step 4 — The problem we chose to solve</h2>
+
+  <div class="card" style="border-color:var(--accent)">
+    <h3>First, in completely plain language</h3>
+    <p>Modern cars talk to each other by radio. Ten times a second, each car shouts a small message: <i>"I am here, I am
+    going 60 km/h, I am braking."</i> Other cars use those messages to avoid crashes. This network is called a
+    <b>VANET</b>.</p>
+    <p>Now suppose some cars <b>lie</b>. A liar might flood the network with junk so nobody can hear (DoS), or pretend to
+    be fifty cars at once (Sybil), or claim to be somewhere it is not (false data), or quietly swallow messages it was
+    supposed to pass on (blackhole). Each type of lying leaves <b>traces</b> in the data — the message rate is too high,
+    the position jumps impossibly, and so on.</p>
+    <p>So we want a <b>detector</b>: a small test that looks at a car's behaviour and says "honest" or "liar". But we
+    want three things at once, and they fight each other:</p>
+    <ul>
+      <li><b>Cheap.</b> The test runs inside a car's little computer, ten times a second, for every car nearby. Some
+      clues are cheap to measure; others are expensive. A detector that reads everything is a detector nobody can afford
+      to run.</li>
+      <li><b>Readable.</b> If the car brakes because it decided another car is an attacker, a safety engineer must be
+      able to <b>read the rule</b> and understand why. "The neural network said so" is not acceptable in a vehicle.</li>
+      <li><b>Hard to fool.</b> Real attackers are not a fixed dataset. When they notice they are being caught, they
+      <b>change their behaviour</b> to hide.</li>
+    </ul>
+    <p class="note"><b>Our idea:</b> don't write the detector by hand — <b>grow it</b>. Evolve a small formula, and at the
+    same time evolve a population of <b>attackers that are trying to escape it</b>. The detector and the attackers push
+    each other to get better, like a predator and prey. Whatever survives that fight is a detector that works on
+    attackers who are actively hiding — not just on the textbook ones.<br><br>
+    <b>And the honest catch we built in:</b> an attacker that hides <i>completely</i> has to stop attacking. Hiding the
+    symptom means throttling the attack. So an attacker must choose between being invisible and being harmful — it cannot
+    be both.</p>
+  </div>
+
+  <div class="card">
+    <h3>Now, the same thing stated formally (for the report)</h3>
+    <p><b>Setting.</b> Vehicles in a VANET broadcast beacons. A roadside unit summarises each vehicle's recent behaviour
+    as a 20-dimensional standardised feature vector <span class="mono">x ∈ ℝ²⁰</span> (speed deviation, position jump,
+    beacon frequency, duplicate-ID rate, packet drop, trust history, …, plus two pure-noise decoys and one redundant
+    copy). Every feature carries an <b>on-board computation cost</b> c<sub>j</sub> ∈ {1, 2, 3}; computing all of them
+    costs 31.</p>
+
+    <div class="grid g2">
+      <div>
+        <h3>Input / Output</h3>
+        <ul>
+          <li><b>Input:</b> labelled beacon-behaviour vectors from benign vehicles and four attack families
+          (DoS flooding, Sybil, false-data injection, blackhole routing).</li>
+          <li><b>Output:</b> a <b>symbolic scoring rule</b> <span class="mono">s(x)</span> — an expression tree over the
+          features — that raises an alarm when <span class="mono">s(x) &gt; 0</span>. Not a weight vector, not a black
+          box: an expression you can read, audit, and flash onto an on-board unit.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Objective</h3>
+        <pre>maximise  F(s) = MCC(s) − λ·cost(s)/31 − γ·size(s)
+
+subject to  depth(s) ≤ 6
+where       cost(s) = Σ c_j over features s actually reads
+            size(s) = number of nodes in the tree</pre>
+      </div>
+    </div>
+
+    <h3>What makes it adversarial — and therefore non-trivial</h3>
+    <p>The attackers are <b>not a fixed dataset</b>. A second population — GA-evolved real vectors — controls how far each
+    attacker <b>suppresses its own symptoms</b>. An attacker that damps <span class="mono">msg_freq</span> looks benign,
+    but damping the symptom means throttling the attack: its <b>utility</b> falls. So the attacker maximises
+    <span class="mono">0.6·evasion + 0.4·utility</span> against the detector's current elites, and the detector must
+    re-earn its accuracy every generation against opponents that are actively moving. The fitness landscape is
+    <b>non-stationary by construction</b> — exactly the Evolutionary Dynamic Optimization setting of Paper 1, made
+    explicit as a two-population arms race.</p>
+
+    <h3>Why this is not one of the trivial cases</h3>
+    <ul>
+      <li><b>Not feature selection:</b> we don't pick a subset for someone else's classifier — the evolved tree <i>is</i>
+      the classifier, and its feature subset falls out of the structure as a side effect.</li>
+      <li><b>Not hyperparameter tuning:</b> there is no wrapped model to tune.</li>
+      <li><b>Not routing:</b> nothing here is a permutation.</li>
+      <li><b>It is Role II</b> — evolving the decision logic itself — with a <b>moving target</b>. That is what makes a
+      population-based method not merely applicable but arguably necessary: there is no gradient through a discrete
+      expression tree, and no fixed objective to descend even if there were.</li>
+    </ul>
+
+    <h3>Why GP + GA, and not PSO or ACO</h3>
+    <p>The detector's genotype is a <b>tree</b>, so it needs subtree crossover and subtree mutation — GP. The attacker's
+    genotype is a <b>bounded real vector</b> of suppression levels, so blend crossover with Gaussian mutation — a
+    standard real-coded GA. PSO's velocity update is undefined on trees; ACO's pheromone model assumes a solution built
+    by sequential edge choices. Mechanism follows representation, not fashion.</p>
+  </div>
+</section>
+
+<!-- ===================== 5. SOLUTION ===================== -->
+<section id="tab-solution">
+  <h2>Step 5 — Our solution running live: the arms race</h2>
+  <p class="sub">Two populations evolving against each other at the same time: <b>detectors</b> trying to catch liars, and
+     <b>attackers</b> trying to hide. Neither side is allowed to rest.</p>
+
+  <div class="card" style="border-color:var(--accent)">
+    <h3>What you are about to watch</h3>
+    <div class="grid g2">
+      <div>
+        <p style="margin:0"><b>Left chart — the detector's side.</b> The blue line is the best detector's <b>F1 score</b>
+        (a fairness-adjusted accuracy: 1.0 is perfect, 0 is useless). The grey line is its <b>false-alarm rate</b> —
+        how often it accuses an innocent car. <b>Blue should go up, grey should stay low.</b></p>
+      </div>
+      <div>
+        <p style="margin:0"><b>Right chart — the attackers' side.</b> The red line is <b>evasion</b>: how often the
+        attackers slip past the current best detector. The orange line is <b>utility</b>: how much damage they still do
+        while hiding. Watch red climb as attackers learn to hide — then watch the detectors claw it back. That
+        <b>see-saw is the arms race</b>, and it is the whole point.</p>
+      </div>
+    </div>
+    <p class="note">Underneath the charts is the <b>actual evolved rule</b>. It is written in plain feature names, so you
+    can read it out loud. That readable rule is the "artifact" we talked about in Role II — no other approach here hands
+    you one.</p>
+  </div>
+
+  <div class="card">
+    <div class="lab">
+      <div>
+        <label class="ctl">Detector population <b id="co-dp-v">80</b></label>
+        <input type="range" id="co-dp" min="20" max="160" step="10" value="80">
+        <label class="ctl">Attacker population <b id="co-ap-v">24</b></label>
+        <input type="range" id="co-ap" min="8" max="60" step="4" value="24">
+        <label class="ctl">Max tree depth <b id="co-md-v">6</b></label>
+        <input type="range" id="co-md" min="3" max="8" step="1" value="6">
+        <label class="ctl">λ — feature-cost price <b id="co-lam-v">0.25</b></label>
+        <input type="range" id="co-lam" min="0" max="1" step="0.05" value="0.25">
+        <label class="ctl">γ — bloat penalty <b id="co-gam-v">0.002</b></label>
+        <input type="range" id="co-gam" min="0" max="0.02" step="0.001" value="0.002">
+        <label class="ctl">Attackers adapt?</label>
+        <select id="co-adapt">
+          <option value="1">Yes — co-evolution (proposed)</option>
+          <option value="0">No — frozen attackers (static baseline)</option>
+        </select>
+        <div class="btns">
+          <button class="act" id="co-run">Run 120 gens</button>
+          <button class="act ghost" id="co-step">Step</button>
+          <button class="act ghost" id="co-reset">Reset</button>
+        </div>
+        <div class="btns">
+          <button class="act ghost" id="co-exp" style="width:100%">Run full experiment (3 detectors × 5 seeds)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="grid g2">
+          <canvas id="co-chart" height="300"></canvas>
+          <canvas id="co-chart2" height="300"></canvas>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>detector F1 (left chart)</span>
+          <span><i style="background:var(--muted)"></i>false-positive rate (left chart)</span>
+          <span><i style="background:var(--bad)"></i>attacker evasion (right chart)</span>
+          <span><i style="background:var(--warn)"></i>attacker utility (right chart)</span>
+        </div>
+
+        <div class="grid g3" style="margin-top:12px">
+          <div class="stat"><div class="k">Generation</div><div class="v" id="co-gen">0</div></div>
+          <div class="stat"><div class="k">Best F1</div><div class="v" id="co-f1">—</div></div>
+          <div class="stat"><div class="k">Rule cost</div><div class="v" id="co-cost">—</div></div>
+        </div>
+
+        <h3>Evolved detection rule — this is the artifact</h3>
+        <div class="rule" id="co-rule">alarm if &nbsp;<b>s(x) &gt; 0</b>&nbsp; where s(x) = <i>run the search…</i></div>
+        <div id="co-feats" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Full experiment — three detectors, one adaptive test set</h3>
+    <p class="sub">Each detector is trained its own way, then all three are scored on the <b>same</b> two held-out test
+    sets: naive attackers (loud, textbook) and the adaptive attackers that survived 120 generations of co-evolution.
+    Averaged over 5 seeds; ± is standard deviation across seeds.</p>
+    <div id="co-exp-out"><p class="sub">Press <b>Run full experiment</b> — takes a few seconds.</p></div>
+  </div>
+
+  <div class="card">
+    <h3>The bug worth reporting: our first fitness function was deceptive</h3>
+    <p>The first version used <b>F1 as fitness</b>. With ~36% attackers in a batch, a rule that flags <i>every single
+    vehicle</i> already scores F1 = 0.53 — so evolution happily converged on one-node rules like
+    <span class="mono">neighbour_count</span> with a 50% false-positive rate, and the co-evolved detector came out
+    <i>worse</i> than the static one. Switching selection to the <b>Matthews correlation coefficient</b>, which scores
+    that same degenerate rule exactly 0, is what made real multi-feature rules emerge. This is the slide deck's warning —
+    <i>"a good fitness function should reflect the real goal and avoid misleading the search"</i> — reproduced the hard
+    way, and reported rather than hidden.</p>
+  </div>
+</section>
+
+<!-- ===================== 6. COMPARE ===================== -->
+<section id="tab-compare">
+  <h2>Step 6 — The same problem, solved by <i>all five</i> methods</h2>
+  <p class="sub">A single algorithm proves nothing. Here every search method attacks the <b>same problem</b>, is judged by
+     the <b>same fitness function</b>, and faces the <b>same adapting attackers</b>. Only the representation and the
+     search operators change. That is what makes this a fair comparison instead of a sales pitch.</p>
+
+  <div class="card">
+    <h3>How each method represents "a detector"</h3>
+    <div class="scroll">
+    <table>
+      <tr><th>Method</th><th>What one individual <i>is</i></th><th>How it searches</th><th>Natural strength</th></tr>
+      <tr><td><b>GA</b></td><td>a list of 21 numbers: one weight per feature + a threshold. Alarm if <span class="mono">w·x + b &gt; 0</span></td><td>parents blend, children mutate, fittest breed</td><td>robust general-purpose search</td></tr>
+      <tr><td><b>PSO</b></td><td>the same list of 21 numbers</td><td>each list is a bird flying toward its own best and the flock's best</td><td>fast on smooth continuous problems</td></tr>
+      <tr><td><b>ABC</b></td><td>the same list of 21 numbers</td><td>bees improve food sources; scouts abandon dead ends and restart</td><td>built-in escape from local optima</td></tr>
+      <tr><td><b>ACO</b></td><td>a <b>subset of features</b>, built one feature at a time; the data then fits the weights</td><td>pheromone trail over features, evaporation, greedy hint = signal ÷ cost</td><td>naturally picks <i>few</i> things — it builds, it does not tune</td></tr>
+      <tr><td><b>GP</b></td><td>a <b>tree-shaped formula</b> you can read out loud</td><td>swap subtrees between parent formulas, mutate a branch</td><td>the answer is human-readable and can be non-linear</td></tr>
+      <tr><td><b>GNB</b></td><td>no search at all — a textbook classifier over all 20 features</td><td>—</td><td>the control: "what if we just use everything?"</td></tr>
+    </table>
+    </div>
+    <p class="note"><b>This is the whole point of the lab.</b> ACO cannot fly a point through weight space, and PSO cannot
+    breed a tree. The <i>shape of your answer</i> decides which algorithm you are allowed to use. Everything else is
+    marketing.</p>
+  </div>
+
+  <div class="card">
+    <div class="lab">
+      <div>
+        <label class="ctl">Generations <b id="cmp-g-v">80</b></label>
+        <input type="range" id="cmp-g" min="20" max="150" step="10" value="80">
+        <label class="ctl">Seed <b id="cmp-s-v">2026</b></label>
+        <input type="range" id="cmp-s" min="1" max="3000" step="1" value="2026">
+        <div class="btns">
+          <button class="act" id="cmp-run" style="width:100%">Run all 5 methods + baseline</button>
+        </div>
+        <p class="note" style="font-size:12.5px">Takes ~5–10 seconds: each method runs a full arms race against adapting
+        attackers, <i>and</i> a second run against frozen attackers, then every champion is scored on the same two
+        held-out test sets.</p>
+      </div>
+      <div>
+        <div id="cmp-out"><p class="sub">Press <b>Run all 5 methods</b>. The page will freeze for a few seconds while
+          the searches run — that is the algorithms working, not a crash.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>What we found (5 seeds × 120 generations, from <span class="mono">results/comparison.json</span>)</h3>
+    <div class="scroll">
+    <table>
+      <tr><th>Method</th><th class="num">F1 vs naive</th><th class="num">F1 vs adaptive</th><th class="num">Drift</th>
+          <th class="num">MCC</th><th class="num">Cost</th><th class="num">Features</th><th>Verdict</th></tr>
+      <tr><td><b>GNB</b> (no search)</td><td class="num">0.911</td><td class="num">0.631</td><td class="num bad">−0.280</td>
+          <td class="num">0.533</td><td class="num">31</td><td class="num">20</td>
+          <td>Most accurate — and <b>collapses hardest</b> when attackers adapt. Reads everything, explains nothing.</td></tr>
+      <tr><td><b>GA</b></td><td class="num">0.757</td><td class="num">0.593</td><td class="num">−0.164</td>
+          <td class="num">0.402</td><td class="num">25.4</td><td class="num">16.0</td>
+          <td>Best of the three vector methods — but still reads 16 features, so it pays nearly the full price of GNB for less accuracy.</td></tr>
+      <tr><td><b>PSO</b></td><td class="num">0.667</td><td class="num">0.604</td><td class="num">−0.063</td>
+          <td class="num">0.365</td><td class="num">28.4</td><td class="num">17.8</td>
+          <td>Keeps almost every feature — <b>including the planted noise decoys</b>. Smooth-space search on a problem that is not smooth.</td></tr>
+      <tr><td><b>ABC</b></td><td class="num">0.698</td><td class="num">0.560</td><td class="num">−0.138</td>
+          <td class="num">0.363</td><td class="num">24.4</td><td class="num">16.0</td>
+          <td>Statistically indistinguishable from PSO/GA. Different animal, same behaviour — exactly what the critics say.</td></tr>
+      <tr><td><b>ACO</b></td><td class="num">0.408</td><td class="num">0.402</td><td class="num good">−0.006</td>
+          <td class="num">0.336</td><td class="num good">6.2</td><td class="num">4.4</td>
+          <td><b>Cheapest and the only one that barely drifts at all.</b> Weakest raw score. It builds, so it naturally keeps few features.</td></tr>
+      <tr style="background:var(--panel2)"><td><b>GP</b> (our choice)</td><td class="num">0.615</td><td class="num">0.490</td><td class="num">−0.125</td>
+          <td class="num">0.362</td><td class="num good">5.8</td><td class="num">3.8</td>
+          <td>Same MCC as PSO/ABC at <b>1/5 of the cost</b>, and the only method whose answer is a <b>readable formula</b>.</td></tr>
+    </table>
+    </div>
+
+    <h3>The three conclusions — say these to the examiner</h3>
+    <ul>
+      <li><b>1. The vector methods never learn to stop reading features.</b> GA, PSO and ABC all search the same
+      21-number weight vector, and all three end up reading 16–18 of the 20 features — <b>PSO's champion even keeps the
+      two pure-noise decoys and the redundant copy we planted</b>. They pay almost the whole cost of "use everything"
+      while scoring <i>worse</i> than simply using everything. Cheapness has to come from the <b>representation</b>, not
+      from the price in the fitness function.</li>
+      <li><b>2. Only the two <i>constructive</i> methods produce cheap, readable detectors.</b> ACO builds a detector by
+      adding features one at a time, and GP builds a formula out of small pieces. Both stop early because growing costs
+      them. Result: ~6 cost units instead of 31 — <b>one fifth of the on-board computation</b> — at similar MCC to the
+      dense methods.</li>
+      <li><b>3. Co-evolution helps almost everybody.</b> Facing attackers that adapt raises the score against adaptive
+      attackers for GA (+0.02), PSO (+0.04), ABC (+0.06) and ACO (+0.02). GP is the exception (−0.04): its search space
+      is so much larger that 120 generations against a moving target is not always enough. That is an honest negative
+      result, and it is in the report.</li>
+    </ul>
+    <p class="note"><b>The overall finding:</b> if you only care about raw accuracy and have unlimited computing power in
+    every car, don't use a metaheuristic at all — use the plain classifier. Population-based search earns its place when
+    you need the detector to be <b>cheap</b>, <b>readable</b>, and <b>hard to shake off when the attacker adapts</b> —
+    and then the <i>representation</i> (tree or trail, not vector) is what buys you those things.</p>
+  </div>
+</section>
+
+<!-- ===================== 7. REPRODUCE ===================== -->
+<section id="tab-repro">
+  <h2>Reproducibility</h2>
+  <div class="card">
+    <p>Every number in the report comes from the same <span class="mono">engine.js</span> this page runs, executed
+    headlessly:</p>
+    <pre>node scripts/run_experiments.mjs 2026 7 13 42 101 314 271 999
+# -> results/results.json + the summary table quoted in the report</pre>
+    <p>All randomness flows through a seeded <span class="mono">mulberry32</span> generator, so a given seed reproduces a
+    given run exactly, in the browser and in Node alike.</p>
+
+    <h3>Default parameters</h3>
+    <div class="scroll">
+    <table>
+      <tr><th>Parameter</th><th>Value</th><th>Why</th></tr>
+      <tr><td>Detector population</td><td class="num">80</td><td>GP needs a gene pool large enough to assemble multi-signature rules</td></tr>
+      <tr><td>Attacker population</td><td class="num">24</td><td>enough opponents to cover the four attack families</td></tr>
+      <tr><td>Generations</td><td class="num">120</td><td>the arms race stabilises around generation 90–110</td></tr>
+      <tr><td>Max depth</td><td class="num">6</td><td>depth 4 is too shallow: a disjunction over four signatures needs a max-of-max tree</td></tr>
+      <tr><td>λ (cost price)</td><td class="num">0.25</td><td>prices the 31 cost units against 1.0 of MCC</td></tr>
+      <tr><td>γ (bloat penalty)</td><td class="num">0.002</td><td>keeps champion rules around 11 nodes — i.e. readable</td></tr>
+      <tr><td>Selection</td><td class="num">tournament, k = 4</td><td>pressure high enough to progress, low enough to keep diversity</td></tr>
+      <tr><td>Elitism</td><td class="num">2</td><td>protects the champion without freezing the population</td></tr>
+    </table>
+    </div>
+
+    <h3>Honest limitations</h3>
+    <ul>
+      <li>The VANET world is a <b>seeded synthetic generator</b>, not real traces (VeReMi / CICIDS2017). It is a
+      controlled testbed for the adversarial dynamics, not a claim about real-world accuracy numbers.</li>
+      <li>The attacker's action space is limited to <b>symptom suppression</b>; a real adversary could also forge trust
+      history or coordinate across vehicles.</li>
+      <li>Co-evolution offers no convergence guarantee — cycling and forgetting are real risks, which is exactly why the
+      champion is selected from an <b>archive</b> on a fresh validation batch instead of being taken from the last
+      generation.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<script src="engine.js"></script>
+<script>
+(function(){
+  'use strict';
+  const E = window.Engine;
+  const $ = (id) => document.getElementById(id);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  /* ---- tabs ---- */
+  const TABS = [
+    ['start','Start here'],
+    ['understanding','1 · Understanding'],
+    ['literature','2 · Literature'],
+    ['foundations','3 · GA / PSO / ACO labs'],
+    ['problem','4 · Our problem'],
+    ['solution','5 · Solution (live)'],
+    ['compare','6 · Compare all 5 methods'],
+    ['repro','7 · Reproduce'],
+  ];
+  const nav = $('nav');
+  TABS.forEach(([id,label],i)=>{
+    const b=document.createElement('button');
+    b.textContent=label; b.dataset.t=id; if(i===0) b.className='on';
+    b.onclick=()=>{
+      document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      TABS.forEach(([t])=>$('tab-'+t).classList.toggle('on', t===id));
+      redrawAll();
+    };
+    nav.appendChild(b);
+  });
+  $('tab-start').classList.add('on');
+
+  /* ---- hi-dpi canvas sizing ---- */
+  function fit(cv){
+    const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1;
+    const w=r.width||440, h=r.height||300;
+    cv.width=w*d; cv.height=h*d;
+    const ctx=cv.getContext('2d'); ctx.setTransform(d,0,0,d,0,0);
+    cv.__w=w; cv.__h=h;
+    return ctx;
+  }
+
+  /* ---- generic line chart (left axis + optional right axis) ---- */
+  function lineChart(cv, series, opts){
+    const o=opts||{}, ctx=fit(cv), W=cv.__w, H=cv.__h;
+    ctx.clearRect(0,0,W,H);
+    const data=series.filter(s=>s.pts.length>1);
+    if(!data.length){
+      ctx.fillStyle=css('--muted'); ctx.font='12px system-ui';
+      ctx.fillText(o.empty||'no data yet', 14, 24);
+      return;
+    }
+    const pad={l:46,r:14,t:12,b:24};
+    const n=Math.max(...data.map(s=>s.pts.length));
+    const axes={};
+    for(const s of data){
+      const ax=s.axis||'l';
+      if(!axes[ax]) axes[ax]={min:Infinity,max:-Infinity};
+      for(const v of s.pts){
+        if(!isFinite(v)) continue;
+        if(v<axes[ax].min) axes[ax].min=v;
+        if(v>axes[ax].max) axes[ax].max=v;
+      }
+    }
+    for(const k in axes){
+      if(o.fixed && o.fixed[k]){ axes[k].min=o.fixed[k][0]; axes[k].max=o.fixed[k][1]; }
+      else{
+        const sp=(axes[k].max-axes[k].min)||1;
+        axes[k].min-=sp*0.06; axes[k].max+=sp*0.06;
+      }
+    }
+    const X=(i)=>pad.l+(W-pad.l-pad.r)*(n<2?0:i/(n-1));
+    const Y=(v,ax)=>{const a=axes[ax]||axes.l;return H-pad.b-(H-pad.t-pad.b)*((v-a.min)/((a.max-a.min)||1));};
+    ctx.strokeStyle=css('--line'); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(pad.l,pad.t); ctx.lineTo(pad.l,H-pad.b); ctx.lineTo(W-pad.r,H-pad.b); ctx.stroke();
+    if(axes.l){
+      ctx.font='10px '+css('--mono');
+      for(const f of [0,0.5,1]){
+        const v=axes.l.min+(axes.l.max-axes.l.min)*f, y=Y(v,'l');
+        ctx.fillStyle=css('--muted');
+        ctx.fillText(v.toFixed(2).padStart(6), 4, y+3);
+        ctx.strokeStyle=css('--line'); ctx.globalAlpha=.45;
+        ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+        ctx.globalAlpha=1;
+      }
+      ctx.fillStyle=css('--muted');
+      ctx.fillText(o.xlabel||'generation', W/2-22, H-6);
+    }
+    for(const s of data){
+      ctx.strokeStyle=s.color; ctx.lineWidth=s.width||1.8; ctx.beginPath();
+      s.pts.forEach((v,i)=>{ const x=X(i), y=Y(v, s.axis||'l'); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+      ctx.stroke();
+    }
+  }
+
+  /* ---- landscape heatmap (bright = better) ---- */
+  function heatmap(cv, land){
+    const ctx=fit(cv), W=Math.round(cv.__w), H=Math.round(cv.__h), b=land.bound;
+    const img=ctx.createImageData(W,H);
+    const vals=new Float64Array(W*H);
+    let lo=Infinity, hi=-Infinity;
+    for(let py=0;py<H;py++) for(let px=0;px<W;px++){
+      const x=-b+2*b*(px/W), y=b-2*b*(py/H);
+      const v=land.f(x,y); vals[py*W+px]=v;
+      if(v<lo)lo=v; if(v>hi)hi=v;
+    }
+    const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+    for(let i=0;i<vals.length;i++){
+      const t=Math.pow((vals[i]-lo)/((hi-lo)||1),0.55);   // low f = good = bright
+      const k=i*4;
+      if(dark){ img.data[k]=18+t*30; img.data[k+1]=44+(1-t)*120; img.data[k+2]=66+(1-t)*150; }
+      else    { img.data[k]=255-t*115; img.data[k+1]=255-t*90; img.data[k+2]=255-t*25; }
+      img.data[k+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+    return { ctx, W, H, px:(x)=>((x+b)/(2*b))*W, py:(y)=>((b-y)/(2*b))*H };
+  }
+
+  /* ================= GA lab ================= */
+  const gaCtl={land:$('ga-land'),sel:$('ga-sel'),pop:$('ga-pop'),k:$('ga-k'),
+               cx:$('ga-cx'),mu:$('ga-mu'),sg:$('ga-sg'),el:$('ga-el'),im:$('ga-im')};
+  let ga=null, gaTimer=null;
+  function gaBuild(){
+    ga=new E.GALab({landscape:gaCtl.land.value, popSize:+gaCtl.pop.value, selection:gaCtl.sel.value,
+      tournamentK:+gaCtl.k.value, crossoverRate:+gaCtl.cx.value, mutationRate:+gaCtl.mu.value,
+      mutationSigma:+gaCtl.sg.value, elitism:+gaCtl.el.value, immigration:+gaCtl.im.value, seed:7});
+    gaDraw();
+  }
+  function gaDraw(){
+    const m=heatmap($('ga-canvas'), ga.landscape);
+    for(const ind of ga.pop){
+      m.ctx.fillStyle='rgba(255,255,255,.6)';
+      m.ctx.beginPath(); m.ctx.arc(m.px(ind.x),m.py(ind.y),2.4,0,7); m.ctx.fill();
+    }
+    m.ctx.strokeStyle=css('--accent2'); m.ctx.lineWidth=2;
+    m.ctx.beginPath(); m.ctx.arc(m.px(ga.best.x),m.py(ga.best.y),6,0,7); m.ctx.stroke();
+    lineChart($('ga-chart'), [
+      {pts:ga.history.map(h=>h.best), color:css('--accent')},
+      {pts:ga.history.map(h=>h.mean), color:css('--muted')},
+      {pts:ga.history.map(h=>h.diversity), color:css('--warn'), axis:'r'},
+    ], {empty:'press Run or Step'});
+    $('ga-gen').textContent=ga.gen;
+    $('ga-best').textContent=ga.best.fit.toFixed(3);
+    const h=ga.history[ga.history.length-1];
+    $('ga-div').textContent=h?h.diversity.toFixed(3):'—';
+  }
+  function gaStop(){ if(gaTimer){clearInterval(gaTimer);gaTimer=null;$('ga-run').textContent='Run';} }
+  $('ga-run').onclick=()=>{
+    if(gaTimer){gaStop();return;}
+    $('ga-run').textContent='Pause';
+    gaTimer=setInterval(()=>{ ga.step(); gaDraw(); if(ga.gen>=300) gaStop(); },40);
+  };
+  $('ga-step').onclick=()=>{ gaStop(); ga.step(); gaDraw(); };
+  $('ga-reset').onclick=()=>{ gaStop(); gaBuild(); };
+  const gaFmt={cx:2,mu:2,sg:2};
+  Object.entries(gaCtl).forEach(([key,el])=>{
+    el.oninput=()=>{
+      const v=$('ga-'+key+'-v');
+      if(v) v.textContent = gaFmt[key]!=null ? (+el.value).toFixed(gaFmt[key]) : el.value;
+      gaStop(); gaBuild();
+    };
+  });
+
+  /* ================= PSO lab ================= */
+  const psoCtl={land:$('pso-land'),n:$('pso-n'),w:$('pso-w'),c1:$('pso-c1'),c2:$('pso-c2')};
+  let pso=null, psoTimer=null;
+  function psoBuild(){
+    pso=new E.PSOLab({landscape:psoCtl.land.value,n:+psoCtl.n.value,w:+psoCtl.w.value,
+                      c1:+psoCtl.c1.value,c2:+psoCtl.c2.value,seed:11});
+    psoDraw();
+  }
+  function psoDraw(){
+    const m=heatmap($('pso-canvas'), pso.landscape);
+    for(const p of pso.particles){
+      m.ctx.strokeStyle='rgba(255,255,255,.3)'; m.ctx.lineWidth=1; m.ctx.beginPath();
+      p.trail.forEach((t,i)=>{const x=m.px(t[0]),y=m.py(t[1]); i?m.ctx.lineTo(x,y):m.ctx.moveTo(x,y);});
+      m.ctx.stroke();
+      m.ctx.fillStyle='rgba(255,255,255,.85)';
+      m.ctx.beginPath(); m.ctx.arc(m.px(p.x),m.py(p.y),2.4,0,7); m.ctx.fill();
+    }
+    m.ctx.strokeStyle=css('--accent2'); m.ctx.lineWidth=2;
+    m.ctx.beginPath(); m.ctx.arc(m.px(pso.gbest.x),m.py(pso.gbest.y),6,0,7); m.ctx.stroke();
+    lineChart($('pso-chart'), [
+      {pts:pso.history.map(h=>h.best), color:css('--accent')},
+      {pts:pso.history.map(h=>h.mean), color:css('--muted')},
+      {pts:pso.history.map(h=>h.diversity), color:css('--warn'), axis:'r'},
+    ], {xlabel:'iteration', empty:'press Run or Step'});
+    $('pso-iter').textContent=pso.iter;
+    $('pso-best').textContent=pso.gbest.fit.toFixed(3);
+    const h=pso.history[pso.history.length-1];
+    $('pso-div').textContent=h?h.diversity.toFixed(3):'—';
+  }
+  function psoStop(){ if(psoTimer){clearInterval(psoTimer);psoTimer=null;$('pso-run').textContent='Run';} }
+  $('pso-run').onclick=()=>{
+    if(psoTimer){psoStop();return;}
+    $('pso-run').textContent='Pause';
+    psoTimer=setInterval(()=>{ pso.step(); psoDraw(); if(pso.iter>=300) psoStop(); },40);
+  };
+  $('pso-step').onclick=()=>{ psoStop(); pso.step(); psoDraw(); };
+  $('pso-reset').onclick=()=>{ psoStop(); psoBuild(); };
+  Object.entries(psoCtl).forEach(([key,el])=>{
+    el.oninput=()=>{
+      const v=$('pso-'+key+'-v');
+      if(v) v.textContent = (key==='n') ? el.value : (+el.value).toFixed(2);
+      psoStop(); psoBuild();
+    };
+  });
+
+  /* ================= ACO lab ================= */
+  const acoCtl={n:$('aco-n'),a:$('aco-a'),b:$('aco-b'),r:$('aco-r')};
+  let aco=null, acoTimer=null;
+  function acoBuild(){
+    aco=new E.ACOLab({nAnts:+acoCtl.n.value,alpha:+acoCtl.a.value,beta:+acoCtl.b.value,
+                      rho:+acoCtl.r.value,seed:23});
+    acoDraw();
+  }
+  function acoDraw(){
+    const cv=$('aco-canvas'), ctx=fit(cv), W=cv.__w, H=cv.__h;
+    ctx.clearRect(0,0,W,H);
+    let tmax=0;
+    for(let i=0;i<aco.nCities;i++) for(let j=i+1;j<aco.nCities;j++) tmax=Math.max(tmax,aco.tau[i][j]);
+    for(let i=0;i<aco.nCities;i++) for(let j=i+1;j<aco.nCities;j++){
+      const t=aco.tau[i][j]/(tmax||1);
+      if(t<0.06) continue;
+      ctx.strokeStyle=css('--accent'); ctx.globalAlpha=Math.min(0.85,t*0.9); ctx.lineWidth=0.4+t*4.5;
+      ctx.beginPath();
+      ctx.moveTo(aco.cities[i].x*W, aco.cities[i].y*H);
+      ctx.lineTo(aco.cities[j].x*W, aco.cities[j].y*H);
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    if(aco.bestTour){
+      ctx.strokeStyle=css('--accent2'); ctx.lineWidth=1.6; ctx.beginPath();
+      aco.bestTour.forEach((c,i)=>{
+        const p=aco.cities[c]; i?ctx.lineTo(p.x*W,p.y*H):ctx.moveTo(p.x*W,p.y*H);
+      });
+      const f=aco.cities[aco.bestTour[0]]; ctx.lineTo(f.x*W,f.y*H); ctx.stroke();
+    }
+    ctx.fillStyle=css('--ink');
+    for(const c of aco.cities){ ctx.beginPath(); ctx.arc(c.x*W,c.y*H,3.2,0,7); ctx.fill(); }
+    lineChart($('aco-chart'), [
+      {pts:aco.history.map(h=>h.best), color:css('--accent')},
+      {pts:aco.history.map(h=>h.mean), color:css('--muted')},
+      {pts:aco.history.map(h=>h.greedy), color:css('--warn'), width:1.2},
+    ], {xlabel:'iteration', empty:'press Run or Step'});
+    $('aco-iter').textContent=aco.iter;
+    $('aco-best').textContent=aco.bestLen<Infinity?aco.bestLen.toFixed(3):'—';
+    if(aco.bestLen<Infinity){
+      const d=100*(aco.greedyLen-aco.bestLen)/aco.greedyLen;
+      const el=$('aco-vs');
+      el.textContent=(d>=0?'−':'+')+Math.abs(d).toFixed(1)+'%';
+      el.className='v '+(d>=0?'good':'bad');
+    }
+  }
+  function acoStop(){ if(acoTimer){clearInterval(acoTimer);acoTimer=null;$('aco-run').textContent='Run';} }
+  $('aco-run').onclick=()=>{
+    if(acoTimer){acoStop();return;}
+    $('aco-run').textContent='Pause';
+    acoTimer=setInterval(()=>{ aco.step(); acoDraw(); if(aco.iter>=150) acoStop(); },60);
+  };
+  $('aco-step').onclick=()=>{ acoStop(); aco.step(); acoDraw(); };
+  $('aco-reset').onclick=()=>{ acoStop(); acoBuild(); };
+  Object.entries(acoCtl).forEach(([key,el])=>{
+    el.oninput=()=>{
+      const v=$('aco-'+key+'-v');
+      if(v) v.textContent = (key==='n') ? el.value : (+el.value).toFixed(key==='r'?2:1);
+      acoStop(); acoBuild();
+    };
+  });
+
+  /* ================= Co-evolution: the solution ================= */
+  const coCtl={dp:$('co-dp'),ap:$('co-ap'),md:$('co-md'),lam:$('co-lam'),gam:$('co-gam'),adapt:$('co-adapt')};
+  let co=null, coTimer=null;
+  function coBuild(){
+    co=new E.CoEvolution({
+      detPop:+coCtl.dp.value, attPop:+coCtl.ap.value, maxDepth:+coCtl.md.value,
+      lambda:+coCtl.lam.value, gamma:+coCtl.gam.value,
+      adaptive: coCtl.adapt.value==='1', seed:2026,
+    });
+    coDraw();
+  }
+  function coDraw(){
+    const h=co.history;
+    lineChart($('co-chart'), [
+      {pts:h.map(r=>r.f1),  color:css('--accent')},
+      {pts:h.map(r=>r.fpr), color:css('--muted')},
+    ], {fixed:{l:[0,1]}, empty:'press Run'});
+    lineChart($('co-chart2'), [
+      {pts:h.map(r=>r.evasion), color:css('--bad')},
+      {pts:h.map(r=>r.utility), color:css('--warn')},
+    ], {fixed:{l:[0,1]}, empty:'attacker population'});
+    $('co-gen').textContent=co.gen;
+    if(!co.best) return;
+    const r=co.bestRule();
+    $('co-f1').textContent=(100*r.metrics.f1).toFixed(1)+'%';
+    $('co-cost').textContent=r.cost+' / '+E.MAXCOST;
+    const pretty=r.text.replace(/[a-z_]{3,}/g,(m)=>'<b style="color:var(--accent2)">'+m+'</b>');
+    $('co-rule').innerHTML='alarm if &nbsp;<b>s(x) &gt; 0</b>&nbsp; where<br>s(x) = '+pretty;
+    $('co-feats').innerHTML=
+      '<span class="tag">reads '+r.features.length+' of 20 features</span>'+
+      '<span class="tag">cost '+r.cost+'/'+E.MAXCOST+'</span>'+
+      '<span class="tag">'+r.size+' nodes</span>'+
+      r.features.map(f=>'<span class="tag hot">'+f+'</span>').join('');
+  }
+  function coStop(){ if(coTimer){clearInterval(coTimer);coTimer=null;$('co-run').textContent='Run 120 gens';} }
+  $('co-run').onclick=()=>{
+    if(coTimer){coStop();return;}
+    $('co-run').textContent='Pause';
+    coTimer=setInterval(()=>{
+      for(let i=0;i<2;i++) co.step();     // 2 generations per tick: GP is heavier than the toy labs
+      coDraw();
+      if(co.gen>=120) coStop();
+    },30);
+  };
+  $('co-step').onclick=()=>{ coStop(); co.step(); coDraw(); };
+  $('co-reset').onclick=()=>{ coStop(); coBuild(); };
+  Object.entries(coCtl).forEach(([key,el])=>{
+    el.oninput=()=>{
+      const v=$('co-'+key+'-v');
+      if(v) v.textContent = (key==='lam') ? (+el.value).toFixed(2)
+                          : (key==='gam') ? (+el.value).toFixed(3) : el.value;
+      coStop(); coBuild();
+    };
+  });
+
+  /* ---- full experiment ---- */
+  $('co-exp').onclick=async ()=>{
+    const btn=$('co-exp'); btn.disabled=true; btn.textContent='running…';
+    const out=$('co-exp-out');
+    out.innerHTML='<p class="sub">evolving 3 detectors × 5 seeds × 120 generations…</p>';
+    await new Promise(r=>setTimeout(r,40));
+    const seeds=[2026,7,13,42,101];
+    const runs=seeds.map(seed=>E.runExperiment({seed,gens:120}));
+    const agg=(k,path)=>{
+      const v=runs.map(r=>path.split('.').reduce((o,p)=>o[p], r[k]));
+      return {m:E.mean(v), s:E.std(v)};
+    };
+    const pc=(a)=>(100*a.m).toFixed(1)+' <span class="sub">± '+(100*a.s).toFixed(1)+'</span>';
+    const rows=[
+      ['gnbAll','Gaussian NB — all 20 features','base'],
+      ['staticGP','GP evolved vs naive attackers, then frozen','base'],
+      ['coevolved','GP co-evolved vs adapting attackers (ours)','hot'],
+    ].map(([k,label,tag])=>{
+      const f1n=agg(k,'naive.f1'), f1a=agg(k,'adaptive.f1');
+      const drift=100*(f1a.m-f1n.m);
+      return '<tr>'+
+        '<td><span class="tag '+tag+'">'+(tag==='hot'?'proposed':'baseline')+'</span> '+label+'</td>'+
+        '<td class="num">'+pc(f1n)+'</td>'+
+        '<td class="num">'+pc(f1a)+'</td>'+
+        '<td class="num '+(drift<0?'bad':'good')+'">'+(drift>=0?'+':'−')+Math.abs(drift).toFixed(1)+'</td>'+
+        '<td class="num">'+pc(agg(k,'adaptive.fpr'))+'</td>'+
+        '<td class="num">'+agg(k,'cost').m.toFixed(1)+' / '+E.MAXCOST+'</td>'+
+        '<td class="num">'+agg(k,'size').m.toFixed(1)+'</td>'+
+      '</tr>';
+    }).join('');
+    out.innerHTML=
+      '<div class="scroll"><table>'+
+      '<tr><th>Detector</th><th style="text-align:right">F1 vs naive</th>'+
+      '<th style="text-align:right">F1 vs adaptive</th><th style="text-align:right">Δ under drift</th>'+
+      '<th style="text-align:right">FPR adaptive</th><th style="text-align:right">Feature cost</th>'+
+      '<th style="text-align:right">Nodes</th></tr>'+rows+'</table></div>'+
+      '<p class="note"><b>Read this carefully — the co-evolved rule does <i>not</i> win on raw F1.</b> '+
+      'The all-feature Gaussian NB scores highest against adaptive attackers, but it reads every one of the 20 features '+
+      '(cost 31) and its F1 <i>collapses</i> once the attackers start adapting. The co-evolved rule is the only detector '+
+      'whose accuracy <b>improves</b> under adversarial drift, at roughly one sixth of the feature cost, and it is a '+
+      'readable ~11-node expression rather than a 20-feature model. That trade — robustness and cost against peak '+
+      'accuracy — is the actual finding of this lab.</p>'+
+      '<h3>Champion rules, one per seed</h3><pre>'+
+      runs.map(r=>'seed '+String(r.seed).padStart(4)+'  cost '+String(r.coevolved.cost).padStart(2)+
+        '  F1(adaptive) '+(100*r.coevolved.adaptive.f1).toFixed(1)+'%\n  s(x) = '+r.coevolved.rule).join('\n')+
+      '</pre>';
+    btn.disabled=false; btn.textContent='Run full experiment (3 detectors × 5 seeds)';
+  };
+
+  /* ================= Compare all five methods ================= */
+  const cmpCtl={g:$('cmp-g'), s:$('cmp-s')};
+  Object.entries(cmpCtl).forEach(([key,el])=>{
+    el.oninput=()=>{ const v=$('cmp-'+key+'-v'); if(v) v.textContent=el.value; };
+  });
+
+  $('cmp-run').onclick=async ()=>{
+    const btn=$('cmp-run'); btn.disabled=true; btn.textContent='running 5 searches…';
+    const out=$('cmp-out');
+    out.innerHTML='<p class="sub">Each method is co-evolving against adapting attackers, and separately against frozen '+
+                  'ones. The page is busy — this is the search running.</p>';
+    await new Promise(r=>setTimeout(r,50));
+
+    const gens=+cmpCtl.g.value, seed=+cmpCtl.s.value;
+    const t0=performance.now();
+    const R=E.runComparison({seed, gens});
+    const secs=((performance.now()-t0)/1000).toFixed(1);
+
+    const pct=(v)=>(100*v).toFixed(1);
+    const rows=R.results.map(r=>{
+      const b=r.coevolved||r.frozen;
+      const drift=100*(b.adaptive.f1-b.naive.f1);
+      const cheap=b.cost<=10, mine=r.key==='gp';
+      return '<tr'+(mine?' style="background:var(--panel2)"':'')+'>'+
+        '<td><b>'+r.family+'</b>'+(mine?' <span class="tag hot">ours</span>':'')+
+          (r.key==='gnb'?' <span class="tag base">no search</span>':'')+'</td>'+
+        '<td class="num">'+pct(b.naive.f1)+'</td>'+
+        '<td class="num">'+pct(b.adaptive.f1)+'</td>'+
+        '<td class="num '+(drift<-15?'bad':(drift>-5?'good':''))+'">'+(drift>=0?'+':'−')+Math.abs(drift).toFixed(1)+'</td>'+
+        '<td class="num">'+b.adaptive.mcc.toFixed(3)+'</td>'+
+        '<td class="num '+(cheap?'good':'bad')+'">'+b.cost+' / '+E.MAXCOST+'</td>'+
+        '<td class="num">'+b.features.length+'</td>'+
+      '</tr>';
+    }).join('');
+
+    // does co-evolution pay? (families only — GNB does no search)
+    const coRows=R.results.filter(r=>r.coevolved).map(r=>{
+      const gain=100*(r.coevolved.adaptive.f1-r.frozen.adaptive.f1);
+      return '<tr><td><b>'+r.family+'</b></td>'+
+        '<td class="num">'+pct(r.coevolved.adaptive.f1)+'</td>'+
+        '<td class="num">'+pct(r.frozen.adaptive.f1)+'</td>'+
+        '<td class="num '+(gain>=0?'good':'bad')+'">'+(gain>=0?'+':'−')+Math.abs(gain).toFixed(1)+'</td></tr>';
+    }).join('');
+
+    const decoys=['noise_a','noise_b','speed_dev_dup'];
+    const ruleBlocks=R.results.map(r=>{
+      const b=r.coevolved||r.frozen;
+      const junk=b.features.filter(f=>decoys.includes(f));
+      return '<h3>'+r.family+' <span class="sub" style="font-weight:400">— '+r.blurb+'</span></h3>'+
+        '<div class="rule">'+b.rule+'</div>'+
+        '<p class="sub" style="margin-top:6px">reads <b>'+b.features.length+'</b> features · cost <b>'+b.cost+'/'+E.MAXCOST+'</b>'+
+        (junk.length?' · <span class="bad">wasted on planted junk features: '+junk.join(', ')+'</span>'
+                    :' · <span class="good">picked no junk features</span>')+'</p>';
+    }).join('');
+
+    out.innerHTML=
+      '<div class="scroll"><table>'+
+      '<tr><th>Method</th><th style="text-align:right">F1 naive</th><th style="text-align:right">F1 adaptive</th>'+
+      '<th style="text-align:right">drift</th><th style="text-align:right">MCC</th>'+
+      '<th style="text-align:right">cost</th><th style="text-align:right">features</th></tr>'+rows+'</table></div>'+
+      '<p class="note"><b>How to read it.</b> <b>F1 naive</b> = score against loud, textbook attackers. '+
+      '<b>F1 adaptive</b> = score against attackers that evolved to hide. <b>Drift</b> = how much the detector lost when '+
+      'the attackers adapted (closer to zero is more robust). <b>Cost</b> = how much computation the rule needs inside '+
+      'each car, out of 31 for reading everything. <b>Green cost = cheap. Red cost = it is reading nearly everything.</b></p>'+
+      '<h3>Does fighting an adapting enemy actually help?</h3>'+
+      '<div class="scroll"><table>'+
+      '<tr><th>Method</th><th style="text-align:right">trained vs adapting</th>'+
+      '<th style="text-align:right">trained vs frozen</th><th style="text-align:right">gain</th></tr>'+coRows+'</table></div>'+
+      '<h3 style="margin-top:18px">The champion each method produced — read them side by side</h3>'+ruleBlocks+
+      '<p class="sub" style="margin-top:10px">'+R.results.length+' methods · '+gens+' generations · seed '+seed+
+      ' · computed in '+secs+' s, live in your browser.</p>';
+
+    btn.disabled=false; btn.textContent='Run all 5 methods + baseline';
+  };
+
+  /* ---- boot ---- */
+  function redrawAll(){ gaDraw(); psoDraw(); acoDraw(); coDraw(); }
+  gaBuild(); psoBuild(); acoBuild(); coBuild();
+  let rt=null;
+  addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(redrawAll,150); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
+})();
+</script>
+</body>
+</html>
